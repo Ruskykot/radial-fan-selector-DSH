@@ -89,10 +89,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install ./fan-selector-plugin/core/select-radial-fan
+      # Состав справочников: 54 вентилятора, 55 двигателей, 24 каталожные
+      # карточки (после удаления серии ВР 280-46).
       - name: Smoke-test the installed package (outside the checkout)
         working-directory: ${{ runner.temp }}
         run: |
-          python -c "import fan_selector; from fan_selector.repositories import DATA_DIR, load_fans, load_motors, load_catalog; print('data dir:', DATA_DIR); assert len(load_fans()) == 66; assert len(load_motors()) == 55; assert len(load_catalog()) == 31; print('installed package OK', fan_selector.__version__)"
+          python -c "import fan_selector; from fan_selector.repositories import DATA_DIR, load_fans, load_motors, load_catalog; print('data dir:', DATA_DIR); assert len(load_fans()) == 54, len(load_fans()); assert len(load_motors()) == 55, len(load_motors()); assert len(load_catalog()) == 24, len(load_catalog()); print('installed package OK', fan_selector.__version__)"
       - name: Build a wheel
         run: python -m pip wheel --no-deps -w dist ./fan-selector-plugin/core/select-radial-fan
       - name: Check the wheel ships the reference data
@@ -126,6 +128,7 @@ jobs:
       # Высокие и критические уязвимости блокируют сборку; средние и низкие
       # видны в отчёте, но не останавливают джобу.
       - name: Audit dependencies (high and critical fail the build)
+        working-directory: fan-selector-plugin/core/select-radial-fan/web
         run: pnpm audit --audit-level high
       - name: Build web widget
         working-directory: fan-selector-plugin/core/select-radial-fan/web
