@@ -93,7 +93,7 @@ runs `pnpm install`. Make sure the bundle `@rusky_kot/fan-selector` is listed in
 ```jsonc
 {
   "dependencies": {
-    "@rusky_kot/fan-selector": "^1.0.0"
+    "@rusky_kot/fan-selector": "^1.1.0"
   },
   "dsh": { "profile": { "bundles": ["@rusky_kot/fan-selector"] } }
 }

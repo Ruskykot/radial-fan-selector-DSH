@@ -93,7 +93,7 @@ dsh plugin --profile <профиль> add @rusky_kot/fan-selector
 ```jsonc
 {
   "dependencies": {
-    "@rusky_kot/fan-selector": "^1.0.0"
+    "@rusky_kot/fan-selector": "^1.1.0"
   },
   "dsh": { "profile": { "bundles": ["@rusky_kot/fan-selector"] } }
 }
