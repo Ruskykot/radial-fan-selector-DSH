@@ -30,8 +30,10 @@ output/
 # Local DSH MCP config (committed template: mcp.example.json)
 mcp.json
 
-# npm pack артефакты
+# npm pack артефакты (временные сборки не коммитим)
 *.tgz
+# ...кроме собранного пакета плагина: он хранится в репозитории
+!fan-selector-plugin/*.tgz
 
 # npm publish: временные конфиг с токеном и локальный кэш
 .npmrc.publish
