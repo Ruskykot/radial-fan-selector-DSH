@@ -20,7 +20,7 @@
       "type": "string",
       "enum": ["FULL", "STATIC"],
       "default": "FULL",
-      "description": "Тип давления: полное (FULL) или статическое (STATIC)"
+      "description": "Тип давления: полное (FULL) или статическое (STATIC). В режиме VFD учитывается: для STATIC и кривая, и сеть считаются в статическом давлении, мощность — по полному"
     },
     "d_reg_max": {
       "type": "number",
@@ -43,7 +43,7 @@
       "type": "array",
       "items": { "type": "number" },
       "default": [],
-      "description": "Фильтр по диаметру колеса, м (пусто = все)"
+      "description": "Фильтр по типоразмеру DN (×100 мм, значения 2.5…12.5); пусто = все"
     },
     "rpms": {
       "type": "array",

@@ -78,5 +78,9 @@ def select_fans_vfd(fans: Sequence[Fan],
         r = compute_vfd_one(fan, req, motors, vfds, cfg)
         results.append(r)
 
-    results.sort(key=lambda r: (not r.passed, r.f_hz if r.f_hz is not None else float("inf")))
+    results.sort(key=lambda r: (
+        not r.passed,
+        r.n_in_w if r.n_in_w is not None else float("inf"),
+        r.f_hz if r.f_hz is not None else float("inf"),
+    ))
     return results[:cfg.top_n]

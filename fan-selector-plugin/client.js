@@ -45,6 +45,15 @@ window.__ModuleLoader__.load({
       return Number(v).toFixed(digits);
     }
 
+    // Число из поля формы: значение по умолчанию — только для пустого поля.
+    // Number('') === 0, поэтому «0» и «» нужно различать явно.
+    function numField(raw, fallback) {
+      const text = raw == null ? '' : String(raw).trim();
+      if (text === '') return fallback;
+      const n = Number(text);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
     // Фактическая рабочая точка вентилятора: «Q / P» в одну колонку через слеш.
     function workPointText(src) {
       const q = src && src.q_work;
@@ -135,7 +144,6 @@ window.__ModuleLoader__.load({
         case 'eta_req': return r.eta_req != null ? fmt(r.eta_req * 100, 1) : '—';
         case 'motor': return motor.name || '—';
         case 'n_kw': return motor.n_kw != null ? fmt(motor.n_kw, 1) : '—';
-        case 'noise_body_dba': return r.noise_body_dba != null ? fmt(r.noise_body_dba, 0) : '—';
         case 'f_hz': return fmt(r.f_hz, 2);
         case 'n_rpm': return fmt(r.n_rpm, 0);
         case 'vfd': return vfd.model || '—';
@@ -155,7 +163,6 @@ window.__ModuleLoader__.load({
         case 'eta_req': return r.eta_req;
         case 'motor': return motor.name || '';
         case 'n_kw': return motor.n_kw;
-        case 'noise_body_dba': return r.noise_body_dba;
         case 'f_hz': return r.f_hz;
         case 'n_rpm': return r.n_rpm;
         case 'vfd': return vfd.model || '';
@@ -332,7 +339,6 @@ window.__ModuleLoader__.load({
       { key: 'eta_req', label: 'КПД, %', numeric: true },
       { key: 'motor', label: 'Двигатель', numeric: false },
       { key: 'n_kw', label: 'N, кВт', numeric: true },
-      { key: 'noise_body_dba', label: 'Шум, дБА', numeric: true },
     ];
 
     const VFD_COLUMNS = [
@@ -438,7 +444,9 @@ window.__ModuleLoader__.load({
         items.push(kv('ЧРП', vfd.model || '—'));
         items.push(kv('N вх, кВт', fmt(v.n_in_w / 1000, 2)));
       }
-      items.push(kv('Шум, дБ(А)', source.noise_body_dba != null ? fmt(source.noise_body_dba, 0) : '—'));
+      if (Array.isArray(source.warnings) && source.warnings.length) {
+        items.push(kv('Предупреждения', source.warnings.join('; ')));
+      }
       items.push(kv('Масса, кг', source.mass != null ? fmt(source.mass, 1) : '—'));
       items.push(kv('Габариты', fmtDims(source.dims)));
       items.push(kv('Исполнения', fmtList(source.executions)));
@@ -659,6 +667,8 @@ window.__ModuleLoader__.load({
       const [bulkPreview, setBulkPreview] = useState(null);
       const [bulkResult, setBulkResult] = useState(null);
       const editOriginRef = useRef(null);
+      // Параметры, которыми построена показанная таблица (для «закрепить»).
+      const lastQueryRef = useRef(null);
 
       useEffect(() => {
         let cancelled = false;
@@ -672,10 +682,10 @@ window.__ModuleLoader__.load({
           p_req: Number(p),
           pressure_type: pt,
           regulation_mode: regMode,
-          d_reg_max: Number(dReg) || 1500,
-          t_air: Number(tAir) || 20,
-          freq_min_hz: Number(fMin) || 20,
-          freq_max_hz: Number(fMax) || 60,
+          d_reg_max: numField(dReg, 1500),
+          t_air: numField(tAir, 20),
+          freq_min_hz: numField(fMin, 20),
+          freq_max_hz: numField(fMax, 60),
         };
       }
 
@@ -685,9 +695,17 @@ window.__ModuleLoader__.load({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error((data && data.error && data.error.message) || 'ошибка сервера');
+        let data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        // Прикладная ошибка: ядро и плагин возвращают её с HTTP 200, поэтому
+        // тело проверяется до того, как что-то попадёт в историю.
+        const err = data && data.error;
+        const message = typeof err === 'string' ? err : (err && err.message) || 'ошибка сервера';
+        const code = err && typeof err === 'object' ? (err.code || null) : null;
+        if (err || !res.ok) {
+          const e = new Error(code ? code + ': ' + message : message);
+          e.code = code || ('HTTP_' + res.status);
+          throw e;
         }
         return data;
       }
@@ -697,10 +715,10 @@ window.__ModuleLoader__.load({
         return {
           q: Number(q), p: Number(p),
           pt: pt, mode: mode,
-          dRegMax: Number(dReg) || 1500,
-          tAir: Number(tAir) || 20,
-          fMin: Number(fMin) || 20,
-          fMax: Number(fMax) || 60,
+          dRegMax: numField(dReg, 1500),
+          tAir: numField(tAir, 20),
+          fMin: numField(fMin, 20),
+          fMax: numField(fMax, 60),
           system: systemName || '', comment: comment || '',
         };
       }
@@ -808,10 +826,34 @@ window.__ModuleLoader__.load({
           postHistory(entry).then((items) => { if (items) setHistory(items); });
           return;
         }
-        upsertEntry(singleEntry(model, dRegPa, fHz, motor, vfd, P));
+        const entry = singleEntry(model, dRegPa, fHz, motor, vfd, P);
+        // Закрепление после «Восстановить» обновляет ту же запись, а не создаёт дубль.
+        if (origin && origin.kind !== 'bulk') {
+          entry.id = origin.id;
+          entry.ts = origin.ts;
+        }
+        upsertEntry(entry);
       }
 
-      async function doRun(query, modeKey, saveParams) {
+      // Объект «закреплено» для модели, если она есть в показанных результатах.
+      function findPinned(res, modeKey, model) {
+        if (!model) return null;
+        const parts = modeKey === 'COMPARE'
+          ? [(res && res.throttle && res.throttle.results) || [], (res && res.vfd && res.vfd.results) || []]
+          : [(res && res.results) || []];
+        let src = null;
+        parts.some((rows) => {
+          src = rows.find((r) => r && r.passed && r.model === model) || null;
+          return !!src;
+        });
+        if (!src) return null;
+        const isVfd = src.regulation_mode === 'VFD';
+        return { model: model, mode: modeKey, t: isVfd ? null : src, v: isVfd ? src : null };
+      }
+
+      async function doRun(query, modeKey, saveParams, opts) {
+        const o = opts || {};
+        if (o.save !== false) editOriginRef.current = null;
         setLoading(true);
         setError(null);
         setSingleThrottle(null);
@@ -819,25 +861,29 @@ window.__ModuleLoader__.load({
         setCompare(null);
         setPinned(null);
         setSort({ key: null, dir: 'asc' });
+        lastQueryRef.current = { modeKey: modeKey, params: saveParams || currentParams() };
         try {
           if (modeKey === 'COMPARE') {
             const res = await fetchJson('/compare', query);
             setCompare(res);
             const b = compareBestFromResult(res);
-            setPinned(b.model ? { model: b.model, mode: 'COMPARE', t: b.t, v: b.v } : null);
-            saveSelection(b.model, b.d_reg_pa, b.f_hz, b.motor, b.vfd, saveParams);
+            const auto = b.model ? { model: b.model, mode: 'COMPARE', t: b.t, v: b.v } : null;
+            setPinned(findPinned(res, modeKey, o.pinModel) || auto);
+            if (o.save !== false) saveSelection(b.model, b.d_reg_pa, b.f_hz, b.motor, b.vfd, saveParams);
           } else if (modeKey === 'VFD') {
             const res = await fetchJson('/chart', Object.assign({}, query, { regulation_mode: 'VFD' }));
             setSingleVfd(res);
             const bv = bestEntryValues(res, 'VFD');
-            setPinned(bv.best ? { model: bv.best.model, mode: 'VFD', t: null, v: bv.best } : null);
-            saveSelection(bv.model, bv.d_reg_pa, bv.f_hz, bv.motor, bv.vfd, saveParams);
+            const auto = bv.best ? { model: bv.best.model, mode: 'VFD', t: null, v: bv.best } : null;
+            setPinned(findPinned(res, modeKey, o.pinModel) || auto);
+            if (o.save !== false) saveSelection(bv.model, bv.d_reg_pa, bv.f_hz, bv.motor, bv.vfd, saveParams);
           } else {
             const res = await fetchJson('/chart', Object.assign({}, query, { regulation_mode: 'THROTTLE' }));
             setSingleThrottle(res);
             const bv = bestEntryValues(res, 'THROTTLE');
-            setPinned(bv.best ? { model: bv.best.model, mode: 'THROTTLE', t: bv.best, v: null } : null);
-            saveSelection(bv.model, bv.d_reg_pa, bv.f_hz, bv.motor, bv.vfd, saveParams);
+            const auto = bv.best ? { model: bv.best.model, mode: 'THROTTLE', t: bv.best, v: null } : null;
+            setPinned(findPinned(res, modeKey, o.pinModel) || auto);
+            if (o.save !== false) saveSelection(bv.model, bv.d_reg_pa, bv.f_hz, bv.motor, bv.vfd, saveParams);
           }
         } catch (e) {
           setError('Не удалось выполнить подбор. ' + (e && e.message ? e.message : ''));
@@ -888,6 +934,7 @@ window.__ModuleLoader__.load({
         setBulkPreview(null);
         setBulkResult(null);
         editOriginRef.current = null;
+        lastQueryRef.current = null;
       }
 
       function switchType(t) {
@@ -900,30 +947,41 @@ window.__ModuleLoader__.load({
         setCompare(null);
         setBulkResult(null);
         editOriginRef.current = null;
+        lastQueryRef.current = null;
       }
 
       function pinRow(pinnedRec) {
+        const ran = lastQueryRef.current;
+        if (!ran) return;
+        const form = currentParams();
+        // Таблица построена по ran.params; если числовые поля изменили — она уже не соответствует форме.
+        const stale = ['q', 'p', 'pt', 'mode', 'dRegMax', 'tAir', 'fMin', 'fMax']
+          .some((k) => form[k] !== ran.params[k]);
+        if (stale) {
+          setError('Параметры изменены после расчёта. Выполните подбор заново, чтобы закрепить вариант.');
+          return;
+        }
         setPinned(pinnedRec);
-        if (mode === 'COMPARE') {
+        setError(null);
+        const modeKey = ran.modeKey;
+        // Система и комментарий на расчёт не влияют — берутся актуальные из формы.
+        const P = Object.assign({}, ran.params, { system: form.system, comment: form.comment });
+        if (modeKey === 'COMPARE') {
           const t = pinnedRec.t && pinnedRec.t.passed ? pinnedRec.t : null;
           const v = pinnedRec.v && pinnedRec.v.passed ? pinnedRec.v : null;
           const src = v || t;
-          saveSelection(
-            pinnedRec.model,
+          saveSelection(pinnedRec.model,
             t ? (t.d_reg_pa != null ? t.d_reg_pa : null) : null,
             v ? (v.f_hz != null ? v.f_hz : null) : null,
             (src && src.motor) || null,
-            v ? (v.vfd || null) : null,
-          );
+            v ? (v.vfd || null) : null, P);
         } else {
-          const src = mode === 'VFD' ? pinnedRec.v : pinnedRec.t;
-          saveSelection(
-            pinnedRec.model,
-            mode === 'THROTTLE' && src ? (src.d_reg_pa != null ? src.d_reg_pa : null) : null,
-            mode === 'VFD' && src ? (src.f_hz != null ? src.f_hz : null) : null,
+          const src = modeKey === 'VFD' ? pinnedRec.v : pinnedRec.t;
+          saveSelection(pinnedRec.model,
+            modeKey === 'THROTTLE' && src ? (src.d_reg_pa != null ? src.d_reg_pa : null) : null,
+            modeKey === 'VFD' && src ? (src.f_hz != null ? src.f_hz : null) : null,
             src ? (src.motor || null) : null,
-            mode === 'VFD' && src ? (src.vfd || null) : null,
-          );
+            modeKey === 'VFD' && src ? (src.vfd || null) : null, P);
         }
       }
 
@@ -959,7 +1017,7 @@ window.__ModuleLoader__.load({
           fMin: entry.freq_min_hz != null ? entry.freq_min_hz : 20,
           fMax: entry.freq_max_hz != null ? entry.freq_max_hz : 60,
           system: entry.system || '', comment: entry.comment || '',
-        });
+        }, { save: false, pinModel: entry.pinnedModel || null });
       }
 
       function deleteEntry(id) {
@@ -992,12 +1050,7 @@ window.__ModuleLoader__.load({
         setLoading(true);
         try {
           const preview = await fetchJson('/batch/parse', { fileName: file.name, csvBase64: base64 });
-          if (preview && preview.error) {
-            setError('Ошибка чтения файла: ' + preview.error.message);
-            setBulkPreview(null);
-          } else {
-            setBulkPreview(preview);
-          }
+          setBulkPreview(preview);
         } catch (err) {
           setError('Не удалось прочитать файл. ' + (err && err.message ? err.message : ''));
         } finally {
@@ -1013,10 +1066,6 @@ window.__ModuleLoader__.load({
         setPinned(null);
         try {
           const res = await fetchJson('/batch', { fileName: bulkFile.name, csvBase64: bulkFile.base64 });
-          if (res && res.error) {
-            setError('Ошибка массового подбора: ' + res.error.message);
-            return;
-          }
           setBulkResult(res);
           const batchId = 'b-' + Date.now() + Math.random().toString(16).slice(2, 6);
           const entries = [];
@@ -1154,7 +1203,7 @@ window.__ModuleLoader__.load({
         h('style', null, CSS),
         h('div', { className: 'fs-inner' },
           h('h2', { className: 'fs-title' }, 'Подбор радиального вентилятора'),
-          h('p', { className: 'fs-subtitle' }, 'ВР 86-77 и ВР 280-46 · дроссельное и частотное (ЧРП) регулирование'),
+          h('p', { className: 'fs-subtitle' }, 'ВР 86-77 · дроссельное и частотное (ЧРП) регулирование'),
 
           h('div', { className: 'fs-tabs' },
             h('button', { className: 'fs-tab' + (selectionType === 'single' ? ' fs-tab-active' : ''), type: 'button', onClick: () => switchType('single') }, 'Единичный подбор'),

@@ -1,7 +1,7 @@
 """Расчётное ядро — чистые функции без I/O."""
 from __future__ import annotations
 import warnings
-from typing import Optional, Sequence
+from typing import List, Optional, Sequence
 
 import numpy as np
 
@@ -75,6 +75,8 @@ def compute_one(fan: Fan,
         result.passed = False
         return result
 
+    result.warnings.extend(curve_warnings(fan, cfg))
+
     # Проверка диапазона расхода
     if not (fan.q_min <= req.q_req <= fan.q_max):
         result.status = ResultStatus.OUT_OF_FLOW_RANGE
@@ -136,9 +138,6 @@ def compute_one(fan: Fan,
         result.passed = False
         return result
 
-    # Шум
-    result.noise_body_dba = _interpolate_noise(req.q_req, fan)
-
     result.poly = poly_full
     result.eta_poly = eta_poly
     result.passed = True
@@ -161,13 +160,17 @@ def _select_motor(n_shaft_w: float,
     return min(candidates, key=lambda m: m.n_kw)
 
 
-def _interpolate_noise(q_req: float, fan: Fan) -> float:
-    """Интерполяция шума корпуса по расходу (упрощённо)."""
-    if not fan.noise_body or not fan.q_points:
-        return 0.0
-    q_min, q_max = min(fan.q_points), max(fan.q_points)
-    if q_req < q_min or q_req > q_max:
-        return max(fan.noise_body) if fan.noise_body else 0.0
-    t = (q_req - q_min) / (q_max - q_min) if q_max > q_min else 0.0
-    idx = int(t * (len(fan.noise_body) - 1))
-    return fan.noise_body[min(idx, len(fan.noise_body) - 1)]
+def curve_warnings(fan: Fan, cfg: Config) -> List[str]:
+    """Предупреждения о качестве данных кривой вентилятора.
+
+    Порог берётся из `config.json::min_points_for_degree` — раньше поле
+    валидировалось, но нигде не читалось.
+    """
+    n_pts = min(len(fan.q_points), len(fan.p_points))
+    if n_pts and n_pts < cfg.min_points_for_degree:
+        return [
+            "Кривая содержит %d точек при рекомендованном минимуме %d: степень "
+            "полинома понижается до %d, поведение между узлами не контролируется"
+            % (n_pts, cfg.min_points_for_degree, min(n_pts - 1, cfg.poly_degree))
+        ]
+    return []

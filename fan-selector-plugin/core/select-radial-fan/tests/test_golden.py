@@ -3,8 +3,8 @@
 Гарантия неизменности качества расчётов при любой переработке интерфейсов.
 Запуск: python tests/test_golden.py  (работ. каталог — корень проекта).
 
-Справочники: 66 вентиляторов (лист 1), 55 двигателей (лист 1_1),
-31 каталожная карточка массо-габаритов (лист 1_2).
+Справочники: 54 вентилятора (лист 1), 55 двигателей (лист 1_1),
+24 каталожные карточки массо-габаритов (лист 1_2).
 """
 import sys
 from pathlib import Path
@@ -18,9 +18,9 @@ from fan_selector.repositories import load_fans, load_motors, load_catalog
 
 def test_catalog_counts():
     """Справочники загружены в ожидаемых объёмах."""
-    assert len(load_fans()) == 66, len(load_fans())
+    assert len(load_fans()) == 54, len(load_fans())
     assert len(load_motors()) == 55, len(load_motors())
-    assert len(load_catalog()) == 31, len(load_catalog())
+    assert len(load_catalog()) == 24, len(load_catalog())
 
 
 def test_full_pressure_benchmark():
@@ -29,26 +29,25 @@ def test_full_pressure_benchmark():
     assert "error" not in res, res.get("error")
     s = res["summary"]
     assert s["total"] == 10, s
-    assert s["passed"] == 9, s
-    assert s["best_model"] == "ВР 280-46-6.3(1DN)-Y-X/750", s
+    assert s["passed"] == 6, s
+    assert s["best_model"] == "ВР 86-77-8(0.9DN)-Y-X/1000", s
     best = [r for r in res["results"] if r["passed"]][0]
-    assert abs(best["d_reg_pa"] - 47.56) < 0.01, best["d_reg_pa"]
-    assert abs(best["eta_req"] - 0.6292) < 1e-3, best["eta_req"]
-    assert abs(best["n_shaft_with_margin_w"] - 2846.61) < 0.01, best["n_shaft_with_margin_w"]
-    assert best["motor"]["name"] == "160S8", best["motor"]
-    assert best["motor"]["n_kw"] == 7.5
-    assert best["motor"]["n_rpm"] == 750
+    assert abs(best["d_reg_pa"] - 125.09) < 0.01, best["d_reg_pa"]
+    assert abs(best["eta_req"] - 0.7721) < 1e-3, best["eta_req"]
+    assert abs(best["n_shaft_with_margin_w"] - 2560.32) < 0.01, best["n_shaft_with_margin_w"]
+    assert best["motor"]["name"] == "112MB6", best["motor"]
+    assert best["motor"]["n_kw"] == 4.0
+    assert best["motor"]["n_rpm"] == 1000
 
 
 def test_catalog_enrichment():
     """Результат обогащён каталожными массо-габаритами и исполнениями."""
     res = run_selection({"q_req": 7500.0, "p_req": 700.0})
     best = [r for r in res["results"] if r["passed"]][0]
-    assert best["dims"]["D"] == 630.0, best["dims"]
-    assert best["mass"] == 328.2, best["mass"]
+    assert best["dims"]["D"] == 800.0, best["dims"]
+    assert best["mass"] == 266.3, best["mass"]
     assert "О" in best["executions"], best["executions"]
     assert "V" in best["executions"], best["executions"]
-    assert best["noise_by_rpm"]["750"][-1] == 93.0, best["noise_by_rpm"]
 
 
 def test_invalid_missing_field():

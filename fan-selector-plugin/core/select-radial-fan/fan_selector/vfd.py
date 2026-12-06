@@ -14,12 +14,14 @@ from typing import Optional, Sequence
 import numpy as np
 
 from .config import Config
-from .core import fit_curve, safety_factor, _select_motor, _interpolate_noise
-from .models import (Fan, FanResult, Motor, RegulationMode, ResultStatus,
-                     SelectionRequest, Vfd)
+from .core import (curve_warnings, dynamic_pressure, fit_curve, safety_factor,
+                   transform_to_static, _select_motor)
+from .models import (Fan, FanResult, Motor, PressureType, RegulationMode,
+                     ResultStatus, SelectionRequest, Vfd)
 
 
-def network_intersection(fan: Fan, k: float, cfg: Config) -> Optional[float]:
+def network_intersection(fan: Fan, k: float, cfg: Config,
+                         pressure_type: PressureType = PressureType.FULL) -> Optional[float]:
     """Найти Q₀ — точку пересечения номинальной кривой P_nom(Q) и параболы сети k·Q².
 
     Решается уравнение g(Q) = P_nom(Q) − k·Q² = 0 численно: скан по диапазону
@@ -29,11 +31,19 @@ def network_intersection(fan: Fan, k: float, cfg: Config) -> Optional[float]:
         fan: Вентилятор (номинальная кривая Q-P).
         k: Коэффициент сети k = P_req / Q_req².
         cfg: Конфигурация.
+        pressure_type: База сравнения. Для STATIC паспортная кривая
+            пересчитывается в статическое давление по точкам — так же, как в
+            дроссельном режиме (core.transform_to_static), и сеть описывает
+            статическое давление.
 
     Returns:
         Q₀, м³/ч, или None, если пересечения нет.
     """
-    poly = fit_curve(fan.q_points, fan.p_points, cfg.poly_degree)
+    if pressure_type == PressureType.STATIC:
+        p_points = transform_to_static(fan.q_points, fan.p_points, fan.area_f_m2, cfg.rho_air)
+    else:
+        p_points = list(fan.p_points)
+    poly = fit_curve(fan.q_points, p_points, cfg.poly_degree)
 
     def g(q: float) -> float:
         return float(poly(q)) - k * q * q
@@ -107,6 +117,8 @@ def compute_vfd_one(fan: Fan,
         result.passed = False
         return result
 
+    result.warnings.extend(curve_warnings(fan, cfg))
+
     if not (fan.q_min <= req.q_req <= fan.q_max):
         result.status = ResultStatus.OUT_OF_FLOW_RANGE
         result.passed = False
@@ -116,7 +128,7 @@ def compute_vfd_one(fan: Fan,
     k = req.p_req / (req.q_req * req.q_req)
 
     # ФР-03: пересечение номинальной кривой и сети
-    q0 = network_intersection(fan, k, cfg)
+    q0 = network_intersection(fan, k, cfg, req.pressure_type)
     if q0 is None or q0 <= 0:
         result.status = ResultStatus.NO_NETWORK_INTERSECTION
         result.passed = False
@@ -136,6 +148,12 @@ def compute_vfd_one(fan: Fan,
         result.status = ResultStatus.FREQ_ABOVE_MAX
         result.passed = False
         return result
+    if f_hz > cfg.vfd.f_nom_hz:
+        result.warnings.append(
+            "Перекрут: %.2f Гц выше номинальных %.0f Гц — прочность рабочего "
+            "колеса и резонансы не проверяются"
+            % (f_hz, cfg.vfd.f_nom_hz)
+        )
 
     # ФР-07: КПД подобием (смещение точки по расходу)
     if not fan.q_eff or not fan.eff_points:
@@ -146,8 +164,14 @@ def compute_vfd_one(fan: Fan,
     eta_f = float(eta_poly(req.q_req / f))
     result.eta_req = max(0.0, min(1.0, eta_f))
 
-    # ФР-08: мощность на валу
-    n_shaft_w = (req.q_req / 3600.0) * req.p_req / max(result.eta_req, 0.01)
+    # ФР-08: мощность на валу — всегда по полному давлению.
+    # Для STATIC полное давление восстанавливается как p_req + P_дин(Q_треб):
+    # та же методика, что и в дроссельном режиме (core.compute_one).
+    if req.pressure_type == PressureType.STATIC:
+        p_full_pa = req.p_req + dynamic_pressure(req.q_req, fan.area_f_m2, cfg.rho_air)
+    else:
+        p_full_pa = req.p_req
+    n_shaft_w = (req.q_req / 3600.0) * p_full_pa / max(result.eta_req, 0.01)
     result.n_shaft_with_margin_w = n_shaft_w * safety_factor(n_shaft_w, cfg)
 
     result.f_hz = round(f_hz, 2)
@@ -175,6 +199,5 @@ def compute_vfd_one(fan: Fan,
         result.passed = False
         return result
 
-    result.noise_body_dba = _interpolate_noise(req.q_req, fan)
     result.passed = True
     return result

@@ -220,8 +220,7 @@ def parse_csv(payload):
 
 
 _SLIM_KEYS = ("model", "series", "size", "dn", "d_over_dn", "max_n", "q_work", "p_work",
-              "d_reg_pa", "eta_req", "f_hz", "n_rpm", "n_in_w", "motor", "vfd",
-              "noise_body_dba", "mass")
+              "d_reg_pa", "eta_req", "f_hz", "n_rpm", "n_in_w", "motor", "vfd", "mass")
 
 
 def _slim_result(r):

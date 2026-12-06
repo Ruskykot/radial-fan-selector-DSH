@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fan-selector"
 version = "2.4.0"
-description = "Подбор радиальных вентиляторов серий ВР 86-77 и ВР 280-46 (расчётное ядро)"
+description = "Подбор радиальных вентиляторов серии ВР 86-77 (расчётное ядро)"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
@@ -26,7 +26,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # mcp — опциональный слой API; SDK MCP требует Python >=3.11
-mcp = ["mcp[cli]>=2.0"]
+mcp = ["mcp[cli]>=2.0,<3"]
 
 [project.urls]
 Homepage = "https://github.com/Ruskykot/radial-fan-selector-DSH"

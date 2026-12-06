@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from typing import Literal
 
-from fan_selector.repositories import DATA_DIR
+from fan_selector.repositories import data_dir
 from fan_selector.select import run_selection, catalog_lookup, chart_selection
 
 
@@ -26,7 +26,7 @@ def select_fan(
     freq_min_hz: float = 20.0,
     freq_max_hz: float = 60.0,
 ) -> dict:
-    """Подобрать радиальный вентилятор (ВР 86-77 / ВР 280-46) по расходу и давлению.
+    """Подобрать радиальный вентилятор (ВР 86-77) по расходу и давлению.
 
     `regulation_mode`: THROTTLE — дроссельное регулирование (по умолчанию);
     VFD — частотное регулирование с подбором частотного преобразователя.
@@ -83,7 +83,7 @@ def fan_chart(
 
 def read_data(name: str) -> str:
     """Прочитать файл справочника из data/ (utf-8-sig — снимает BOM, если есть)."""
-    with open(os.path.join(DATA_DIR, name), encoding="utf-8-sig") as f:
+    with open(os.path.join(data_dir(), name), encoding="utf-8-sig") as f:
         return f.read()
 
 

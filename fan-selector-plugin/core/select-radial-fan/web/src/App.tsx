@@ -27,7 +27,7 @@ export default function App() {
     <main style={{ maxWidth: 1240, margin: "0 auto", padding: 16 }}>
       <h1 style={{ margin: "0 0 4px" }}>Подбор радиального вентилятора</h1>
       <p style={{ margin: "0 0 16px", color: "#555" }}>
-        Серии ВР 86-77 и ВР 280-46 — по расходу и давлению
+        Серия ВР 86-77 — по расходу и давлению
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "340px 1fr", gap: 16, alignItems: "start" }}>
         <FanForm onSubmit={handleSubmit} loading={loading} />

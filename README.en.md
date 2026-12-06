@@ -8,7 +8,7 @@
 
 [Русская версия](README.md) · **English**
 
-Selection of radial fans of the **ВР 86-77** and **ВР 280-46** series by air flow
+Selection of radial fans of the **ВР 86-77** series by air flow
 and pressure: motor selection, throttling (regulation reserve) and efficiency
 calculation, dimensions and mass, characteristic charts, and bulk batch selection.
 
@@ -296,11 +296,11 @@ fan_selector/
 
 | File | Content |
 |---|---|
-| `fans.json` | fan cards: series, speed, motor bounds, noise |
+| `fans.json` | fan cards: series, speed, motor bounds |
 | `impellers.json` | impellers: `P(Q)` points, `η(Q)` points, outlet area |
 | `motors.json` | motors: model, kW, rpm |
 | `vfd.json` | variable-frequency drives (power, current, voltage) |
-| `catalog.json` | dimensions/mass, noise by speed, executions |
+| `catalog.json` | dimensions/mass, executions |
 | `config.json` | air ρ, polynomial degree, safety table, validation bounds |
 | `golden.json` | executable contract — reference answers |
 
@@ -313,7 +313,7 @@ fan_selector/
 5. Shaft power `N = (Q/3600)·P_full / η`, multiplied by the safety factor.
 6. Select a motor: `n_rpm == max_n`, power within the card bounds,
    `n_kw ≥ N_calc`, the smallest sufficient one.
-7. Estimate casing noise and sort by `Δreg`.
+7. Collect warnings (few curve points) and sort by `Δreg`.
 
 Throttle mode — [`fan-selector-plugin/core/select-radial-fan/docs/CALCULATION.md`](fan-selector-plugin/core/select-radial-fan/docs/CALCULATION.md).
 Frequency mode (VFD) — [`fan-selector-plugin/core/select-radial-fan/docs/CALCULATION_VFD.md`](fan-selector-plugin/core/select-radial-fan/docs/CALCULATION_VFD.md).
@@ -325,14 +325,15 @@ Frequency mode (VFD) — [`fan-selector-plugin/core/select-radial-fan/docs/CALCU
   "schema": "fan-result/v1",
   "query": { "q_req": 7500, "p_req": 700, "pressure_type": "FULL" },
   "summary": {
-    "total": 10, "passed": 9,
-    "best_model": "ВР 280-46-6.3(1DN)-Y-X/750", "best_d_reg_pa": 47.56
+    "total": 10, "passed": 6,
+    "best_model": "ВР 86-77-8(0.9DN)-Y-X/1000", "best_d_reg_pa": 125.09
   },
   "results": [
-    { "model": "...", "status": "OK", "passed": true, "d_reg_pa": 47.56,
-      "eta_req": 0.6292, "n_shaft_with_margin_w": 2846.61,
-      "motor": { "name": "160S8", "n_kw": 7.5, "n_rpm": 750 },
-      "noise_body_dba": 0, "curve": { "q_points": [], "p_points": [] } }
+    { "model": "...", "status": "OK", "passed": true, "d_reg_pa": 125.09,
+      "eta_req": 0.7721, "n_shaft_with_margin_w": 2560.32,
+      "motor": { "name": "112MB6", "n_kw": 4.0, "n_rpm": 1000 },
+      "noise_body_dba": null, "warnings": [],
+      "curve": { "q_points": [], "p_points": [] } }
   ]
 }
 ```

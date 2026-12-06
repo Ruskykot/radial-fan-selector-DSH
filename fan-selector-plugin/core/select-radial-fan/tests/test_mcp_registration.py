@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import sys
 from pathlib import Path
 
@@ -32,39 +33,40 @@ EXPECTED_RESOURCES = [
 
 
 def _skip_missing_sdk() -> None:
-    """Пропустить тест, если MCP SDK не установлен (SKIP, не PASS и не FAIL)."""
-    reason = "mcp SDK не установлен (pip install -r requirements-mcp.txt)"
+    """Пропустить тест, если MCP SDK не установлен (SKIP, не PASS и не FAIL).
+
+    Проверяется только сам SDK: pytest не обязателен, иначе без него тест
+    молча пропускался бы даже при установленном SDK.
+    """
     try:
-        import pytest
+        import mcp  # noqa: F401
     except ImportError:
-        print("SKIP", reason)
+        print("SKIP mcp SDK не установлен (pip install -r requirements-mcp.txt)")
         raise SystemExit(0)
-    pytest.importorskip("mcp", reason=reason)
 
 
 _skip_missing_sdk()
 
+from mcp import Client  # noqa: E402
 from mcp_server import server  # noqa: E402
+
+
+async def _list_all():
+    """Имена инструментов и URI ресурсов через публичный клиентский API SDK
+    (тот же вызов, что в tests/test_mcp_transport.py)."""
+    async with Client(server.mcp) as client:
+        tools = sorted(t.name for t in (await client.list_tools()).tools)
+        resources = sorted(str(r.uri) for r in (await client.list_resources()).resources)
+    return tools, resources
 
 
 def test_server_registration():
     """Сервер реально регистрирует ожидаемые инструменты и ресурсы."""
     assert server.mcp.name == "fan-selector"
 
-    tools = getattr(server.mcp, "tools", None)
-    assert tools is not None, "MCPServer не предоставляет список tools"
-    registered_tools = sorted(
-        t if isinstance(t, str) else getattr(t, "name", str(t)) for t in tools
-    )
-    assert registered_tools == EXPECTED_TOOLS, registered_tools
-
-    resources = getattr(server.mcp, "resources", None)
-    assert resources is not None, "MCPServer не предоставляет список resources"
-    uris = []
-    for r in resources:
-        uri = getattr(r, "uri", None) or (r[0] if isinstance(r, (tuple, list)) else None)
-        uris.append(str(uri))
-    assert sorted(uris) == EXPECTED_RESOURCES, uris
+    tools, resources = asyncio.run(_list_all())
+    assert tools == EXPECTED_TOOLS, tools
+    assert sorted(resources) == EXPECTED_RESOURCES, resources
 
 
 if __name__ == "__main__":

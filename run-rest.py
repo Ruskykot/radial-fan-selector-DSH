@@ -7,7 +7,6 @@
 """
 import os
 import sys
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 _core = os.environ.get("FAN_SELECTOR_CORE")
@@ -19,8 +18,8 @@ else:
     if _local.is_dir():
         sys.path.insert(0, str(_local))
 
-from mcp_server.rest import Handler  # noqa: E402
+from mcp_server.rest import make_server  # noqa: E402
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8100
 print(f"fan-selector REST on http://127.0.0.1:{port}", flush=True)
-ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+make_server(port).serve_forever()

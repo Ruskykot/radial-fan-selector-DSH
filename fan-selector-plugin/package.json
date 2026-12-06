@@ -1,7 +1,7 @@
 {
   "name": "@rusky_kot/fan-selector",
   "version": "1.0.0",
-  "description": "DSH-плагин подбора радиальных вентиляторов ВР 86-77 и ВР 280-46 по расходу и давлению.",
+  "description": "DSH-плагин подбора радиальных вентиляторов ВР 86-77 по расходу и давлению.",
   "license": "Apache-2.0",
   "keywords": ["deepseek-harness", "dsh-plugin", "hvac", "ventilation", "fan-selection"],
   "homepage": "https://github.com/Ruskykot/radial-fan-selector-DSH#readme",
@@ -25,6 +25,8 @@
   },
   "files": [
     "index.js",
+    "history.js",
+    "limiter.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",

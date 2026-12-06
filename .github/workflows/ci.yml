@@ -42,6 +42,40 @@ jobs:
           python tests/test_mcp.py
           python tests/test_mcp_registration.py
           python tests/test_rest.py
+          python tests/test_validation.py
+          python tests/test_p1_features.py
+
+  plugin-tests:
+    name: plugin-tests (node --test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: History store and calculation limiter
+        run: node --test fan-selector-plugin/test/history.test.mjs fan-selector-plugin/test/limiter.test.mjs
+      - name: Syntax check of plugin sources
+        run: node --check fan-selector-plugin/index.js && node --check fan-selector-plugin/client.js
+
+  mcp-tests:
+    name: mcp-tests (SDK mcp 2.x)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies with MCP SDK
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r fan-selector-plugin/core/select-radial-fan/requirements.txt
+          python -m pip install -r fan-selector-plugin/core/select-radial-fan/requirements-mcp.txt
+      - name: MCP registration and transport
+        working-directory: fan-selector-plugin/core/select-radial-fan
+        run: |
+          python tests/test_mcp_registration.py
+          python tests/test_mcp_transport.py
 
   packaging:
     name: packaging (pip install + wheel)

@@ -34,10 +34,24 @@ _PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
 _PACKAGE_DATA_DIR = os.path.join(_PACKAGE_DIR, "data")
 _SIBLING_DATA_DIR = os.path.join(os.path.dirname(_PACKAGE_DIR), "data")
 
-DATA_DIR = os.environ.get(
-    "FAN_DATA_DIR",
-    _PACKAGE_DATA_DIR if os.path.isdir(_PACKAGE_DATA_DIR) else _SIBLING_DATA_DIR,
-)
+def data_dir() -> str:
+    """Каталог справочников — разрешается при каждом вызове.
+
+    `FAN_DATA_DIR` читается заново, поэтому смена каталога данных во время
+    работы процесса действует сразу (раньше путь вычислялся один раз на
+    импорте модуля, и `clear_cache()` не помогал).
+    """
+    env_dir = os.environ.get("FAN_DATA_DIR")
+    if env_dir:
+        return env_dir
+    if os.path.isdir(_PACKAGE_DATA_DIR):
+        return _PACKAGE_DATA_DIR
+    return _SIBLING_DATA_DIR
+
+
+# Устаревший снимок пути на момент импорта — оставлен для совместимости.
+# В коде используйте data_dir().
+DATA_DIR = data_dir()
 
 
 def _load_json(filename: str) -> list:
@@ -56,7 +70,7 @@ def _load_json(filename: str) -> list:
     Raises:
         FileNotFoundError: Если файл не найден
     """
-    path = os.path.join(DATA_DIR, filename)
+    path = os.path.join(data_dir(), filename)
     if not os.path.exists(path):
         raise FileNotFoundError(f"Файл не найден: {path}")
     with open(path, "r", encoding="utf-8-sig") as f:

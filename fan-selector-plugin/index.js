@@ -5,14 +5,18 @@
  *   - POST /fan-selector/{select,chart,compare,catalog} -> one-shot Python core
  *     (spawned through the DSH `subprocess` service);
  *   - GET/POST/DELETE /fan-selector/history -> durable history (Node fs);
+ *     GET принимает ?limit=&offset= и возвращает {items, count, total};
  * and registers the agent tool `fan_selector_history`.
+ * Расчёты идут не более чем по MAX_PARALLEL_PY процессов Python одновременно
+ * (очередь MAX_QUEUE_PY, сверх — HTTP 429 с code BUSY).
  */
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { parse as parseQuery } from 'node:querystring';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHistoryStore, HistoryError } from './history.js';
+import { createLimiter, BusyError } from './limiter.js';
 
 // Пути вычисляются от фактического расположения плагина (не зашиты в код),
 // поэтому пакет можно ставить в любой профиль DSH и на любую ОС.
@@ -28,6 +32,18 @@ const RUN_ONCE = process.env.FAN_SELECTOR_RUNNER || path.join(CORE_DIR, 'run_onc
 const HISTORY_PATH = process.env.FAN_SELECTOR_HISTORY || path.join(homedir(), '.fan-selector-history.json');
 const PYTHON = process.env.FAN_SELECTOR_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const HISTORY_CAP = 5000;
+// Бюджет ресурсов: не больше двух Python-процессов одновременно (массовый
+// подбор занимает слот надолго); очередь ожидания — 32 запроса, сверх — 429.
+// Размер файла истории ограничен мегабайтами, а не только числом записей.
+const MAX_PARALLEL_PY = intEnv('FAN_SELECTOR_PY_MAX_PARALLEL', 2, 1, 64);
+const MAX_QUEUE_PY = intEnv('FAN_SELECTOR_PY_QUEUE', 32, 0, 10000);
+const HISTORY_MAX_MB = intEnv('FAN_SELECTOR_HISTORY_MAX_MB', 8, 1, 64);
+
+function intEnv(name, fallback, lo, hi) {
+  const n = Number(process.env[name]);
+  if (!Number.isInteger(n)) return fallback;
+  return Math.min(hi, Math.max(lo, n));
+}
 
 // Тексты ошибок окружения (показываются в панели и в ответе API).
 const CORE_MISSING_MESSAGE =
@@ -91,42 +107,37 @@ function checkPythonEnv(subprocess) {
 
 
 // ---------------------------------------------------------------------------
-// История (файл в корне рабочей области; переживает перезапуск DSH)
+// История (переживает перезапуск DSH): операции строго по очереди, запись
+// атомарна, размер ограничен — см. history.js.
 // ---------------------------------------------------------------------------
-async function readHistory() {
-  try {
-    const raw = await readFile(HISTORY_PATH, 'utf8');
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-async function writeHistory(entries) {
-  await writeFile(HISTORY_PATH, JSON.stringify(entries, null, 2), 'utf8');
-}
+const history = createHistoryStore({
+  filePath: HISTORY_PATH,
+  cap: HISTORY_CAP,
+  maxFileBytes: HISTORY_MAX_MB * 1024 * 1024,
+});
 
 // ---------------------------------------------------------------------------
 // Одноразовый расчёт через штатный subprocess (JSON на stdin -> JSON на stdout)
 // ---------------------------------------------------------------------------
-function runPython(subprocess, op, payload, graceMs = 120000) {
-  const input = JSON.stringify({ op, payload });
+function runPython(subprocess, calc, op, payload, graceMs = 120000) {
   if (!existsSync(RUN_ONCE)) {
     throw new Error(CORE_MISSING_MESSAGE);
   }
+  const input = JSON.stringify({ op, payload });
   const argv = [PYTHON, RUN_ONCE];
-  const handle = subprocess.spawn({
-    argv,
-    cwd: PLUGIN_DIR,
-    stdio: {
-      stdin: { data: input },
-      stdout: { maxBytes: 80 * 1024 * 1024 },
-      stderr: { maxBytes: 2 * 1024 * 1024 },
-    },
-    graceMs,
-  });
-  return handle.done.then((outcome) => {
+  // Python запускается только внутри лимита: слот занят, пока процесс жив.
+  return calc.run(async () => {
+    const handle = subprocess.spawn({
+      argv,
+      cwd: PLUGIN_DIR,
+      stdio: {
+        stdin: { data: input },
+        stdout: { maxBytes: 80 * 1024 * 1024 },
+        stderr: { maxBytes: 2 * 1024 * 1024 },
+      },
+      graceMs,
+    });
+    const outcome = await handle.done;
     const stdout = handle.collected.stdout ? handle.collected.stdout.readFrom(0).text : '';
     const stderr = handle.collected.stderr ? handle.collected.stderr.readFrom(0).text : '';
     if (outcome.exitCode !== 0) {
@@ -138,6 +149,24 @@ function runPython(subprocess, op, payload, graceMs = 120000) {
       throw new Error('Некорректный ответ расчёта: ' + String(stdout).slice(0, 200));
     }
   });
+}
+
+// Ошибка расчёта: перегрузка (429) идёт с настоящим статусом, остальное —
+// как раньше, конверт с кодом 500.
+function sendCalcError(res, e) {
+  const busy = e instanceof BusyError;
+  sendJson(res, {
+    schema: 'fan-result/v1',
+    error: { code: busy ? 'BUSY' : 'CALC_ERROR', message: String((e && e.message) || e) },
+  }, busy ? 429 : 500);
+}
+
+function sendHistoryError(res, e) {
+  const known = e instanceof HistoryError;
+  const badJson = e instanceof SyntaxError;
+  const code = known ? e.code : (badJson ? 'INVALID_INPUT' : 'HISTORY_ERROR');
+  const status = known ? e.status : (badJson ? 400 : 500);
+  sendJson(res, { error: { code, message: String((e && e.message) || e) } }, status);
 }
 
 // ---------------------------------------------------------------------------
@@ -191,6 +220,7 @@ function sendJson(res, obj, status = 200) {
 // ---------------------------------------------------------------------------
 function registerRoutes(webServer, subprocess) {
   const disposers = [];
+  const calc = createLimiter({ maxActive: MAX_PARALLEL_PY, maxQueue: MAX_QUEUE_PY });
   const reg = (route) => disposers.push(webServer.register(route));
   for (const op of ['select', 'chart', 'compare', 'catalog']) {
     reg({
@@ -209,13 +239,10 @@ function registerRoutes(webServer, subprocess) {
         }
         try {
           const payload = JSON.parse((await readBody(req)) || '{}');
-          const result = await runPython(subprocess, op, payload);
+          const result = await runPython(subprocess, calc, op, payload);
           sendJson(res, result);
         } catch (e) {
-          sendJson(res, {
-            schema: 'fan-result/v1',
-            error: { code: 'CALC_ERROR', message: String((e && e.message) || e) },
-          }, 500);
+          sendCalcError(res, e);
         }
       },
     });
@@ -258,13 +285,10 @@ function registerRoutes(webServer, subprocess) {
         }
         try {
           const payload = JSON.parse((await readBody(req)) || '{}');
-          const result = await runPython(subprocess, op, payload, 600000);
+          const result = await runPython(subprocess, calc, op, payload, 600000);
           sendJson(res, result);
         } catch (e) {
-          sendJson(res, {
-            schema: 'fan-result/v1',
-            error: { code: 'CALC_ERROR', message: String((e && e.message) || e) },
-          }, 500);
+          sendCalcError(res, e);
         }
       },
     });
@@ -279,18 +303,13 @@ function registerRoutes(webServer, subprocess) {
       }
       try {
         const body = JSON.parse((await readBody(req)) || '{}');
-        const incoming = Array.isArray(body.entries) ? body.entries : [];
-        let entries = await readHistory();
-        if (body.replaceByFileName && body.fileName) {
-          entries = entries.filter((e) => e.fileName !== body.fileName);
-        }
-        const ids = new Set(incoming.map((e) => e.id).filter(Boolean));
-        entries = entries.filter((e) => !ids.has(e.id));
-        entries = incoming.concat(entries).slice(0, HISTORY_CAP);
-        await writeHistory(entries);
-        sendJson(res, { items: entries });
+        const all = await history.upsertMany(body.entries, {
+          fileName: body.fileName,
+          replaceByFileName: !!body.replaceByFileName,
+        });
+        sendJson(res, history.page(all));
       } catch (e) {
-        sendJson(res, { error: { code: 'HISTORY_ERROR', message: String((e && e.message) || e) } }, 500);
+        sendHistoryError(res, e);
       }
     },
   });
@@ -301,27 +320,19 @@ function registerRoutes(webServer, subprocess) {
     handler: async (req, res) => {
       try {
         if (req.method === 'GET') {
-          sendJson(res, { items: await readHistory() });
+          const query = parseQuery((req.url || '').split('?')[1] || '');
+          sendJson(res, await history.list(query));
         } else if (req.method === 'POST') {
           const entry = JSON.parse((await readBody(req)) || '{}');
-          let entries = await readHistory();
-          entries = entries.filter((e) => e.id !== entry.id);
-          entries.unshift(entry);
-          entries = entries.slice(0, HISTORY_CAP);
-          await writeHistory(entries);
-          sendJson(res, { items: entries });
+          sendJson(res, history.page(await history.upsert(entry)));
         } else if (req.method === 'DELETE') {
           const query = parseQuery((req.url || '').split('?')[1] || '');
-          let entries = await readHistory();
-          if (query.id) entries = entries.filter((e) => e.id !== query.id);
-          else entries = [];
-          await writeHistory(entries);
-          sendJson(res, { items: entries });
+          sendJson(res, history.page(await history.remove(query.id)));
         } else {
           sendJson(res, { error: { code: 'METHOD', message: 'method not allowed' } }, 405);
         }
       } catch (e) {
-        sendJson(res, { error: { code: 'HISTORY_ERROR', message: String((e && e.message) || e) } }, 500);
+        sendHistoryError(res, e);
       }
     },
   });
@@ -335,7 +346,7 @@ export function apply(ctx) {
   ctx.tools.register({
     name: 'fan_selector_history',
     description:
-      'История подборов радиальных вентиляторов (ВР 86-77 / ВР 280-46). ' +
+      'История подборов радиальных вентиляторов (ВР 86-77). ' +
       'Возвращает сохранённые подборы: систему и комментарий, расход/давление, ' +
       'режим (дроссельное / ЧРП / сравнение), диапазон частоты и выбранный ' +
       'вентилятор. Действие clear очищает историю.',
@@ -390,12 +401,12 @@ export function apply(ctx) {
     },
     async execute(args) {
       if (args && args.action === 'clear') {
-        await writeHistory([]);
+        await history.clear();
         return { count: 0, items: [] };
       }
-      const all = await readHistory();
       const limit = Math.max(1, Math.min(500, Number(args && args.limit) || 100));
-      return { count: all.length, items: all.slice(0, limit) };
+      const { items, total } = await history.list({ limit });
+      return { count: total, items };
     },
   });
   ctx.effect(() => () => {

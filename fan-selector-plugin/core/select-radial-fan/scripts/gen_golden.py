@@ -38,6 +38,13 @@ POINTS = [
     {"q_req": 15000.0, "p_req": 1000.0, "pressure_type": "STATIC"},      # высокий Q STATIC
     {"q_req": 10000.0, "p_req": 400.0, "pressure_type": "STATIC",
      "rpms": [1500, 3000]},                                              # фильтр по оборотам
+    # Частотное регулирование (ЧРП)
+    {"q_req": 7500.0, "p_req": 700.0, "pressure_type": "FULL",
+     "regulation_mode": "VFD", "freq_min_hz": 30.0, "freq_max_hz": 60.0},  # эталон ЧРП
+    {"q_req": 7500.0, "p_req": 700.0, "pressure_type": "STATIC",
+     "regulation_mode": "VFD", "freq_min_hz": 30.0, "freq_max_hz": 60.0},  # ЧРП + статика
+    {"q_req": 4000.0, "p_req": 1200.0, "pressure_type": "FULL",
+     "regulation_mode": "VFD", "freq_min_hz": 20.0, "freq_max_hz": 60.0},  # перекрут + warnings
 ]
 
 

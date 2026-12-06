@@ -9,23 +9,11 @@
       },
       "summary": {
         "total": 10,
-        "passed": 9,
-        "best_model": "ВР 280-46-6.3(1DN)-Y-X/750",
-        "best_d_reg_pa": 47.56
+        "passed": 6,
+        "best_model": "ВР 86-77-8(0.9DN)-Y-X/1000",
+        "best_d_reg_pa": 125.09
       },
       "passed": [
-        {
-          "model": "ВР 280-46-6.3(1DN)-Y-X/750",
-          "d_reg_pa": 47.56,
-          "eta_req": 0.6292,
-          "n_shaft_with_margin_w": 2846.61,
-          "motor": {
-            "name": "160S8",
-            "n_kw": 7.5,
-            "n_rpm": 750,
-            "i_nom": null
-          }
-        },
         {
           "model": "ВР 86-77-8(0.9DN)-Y-X/1000",
           "d_reg_pa": 125.09,
@@ -63,34 +51,10 @@
           }
         },
         {
-          "model": "ВР 280-46-5(1DN)-Y-X/1000",
-          "d_reg_pa": 313.96,
-          "eta_req": 0.708,
-          "n_shaft_with_margin_w": 3431.26,
-          "motor": {
-            "name": "112MB6",
-            "n_kw": 4.0,
-            "n_rpm": 1000,
-            "i_nom": null
-          }
-        },
-        {
           "model": "ВР 86-77-6.3(0.9DN)-Y-X/1500",
           "d_reg_pa": 386.82,
           "eta_req": 0.8043,
           "n_shaft_with_margin_w": 3237.38,
-          "motor": {
-            "name": "132S4",
-            "n_kw": 7.5,
-            "n_rpm": 1500,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-4(1DN)-Y-X/1500",
-          "d_reg_pa": 738.8,
-          "eta_req": 0.6942,
-          "n_shaft_with_margin_w": 4965.48,
           "motor": {
             "name": "132S4",
             "n_kw": 7.5,
@@ -132,7 +96,7 @@
       },
       "summary": {
         "total": 10,
-        "passed": 6,
+        "passed": 3,
         "best_model": "ВР 86-77-4(0.9DN)-Y-X/1500",
         "best_d_reg_pa": 37.66
       },
@@ -145,30 +109,6 @@
           "motor": {
             "name": "71A4",
             "n_kw": 0.55,
-            "n_rpm": 1500,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-2.5(1DN)-Y-X/1500",
-          "d_reg_pa": 68.12,
-          "eta_req": 0.6374,
-          "n_shaft_with_margin_w": 612.03,
-          "motor": {
-            "name": "71B4",
-            "n_kw": 0.75,
-            "n_rpm": 1500,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-3.15(1DN)-Y-X/1500",
-          "d_reg_pa": 391.11,
-          "eta_req": 0.6367,
-          "n_shaft_with_margin_w": 897.33,
-          "motor": {
-            "name": "80A4",
-            "n_kw": 1.1,
             "n_rpm": 1500,
             "i_nom": null
           }
@@ -196,18 +136,6 @@
             "n_rpm": 3000,
             "i_nom": null
           }
-        },
-        {
-          "model": "ВР 280-46-2.5(1DN)-Y-X/3000",
-          "d_reg_pa": 1186.04,
-          "eta_req": 0.6327,
-          "n_shaft_with_margin_w": 1671.24,
-          "motor": {
-            "name": "80B2",
-            "n_kw": 2.2,
-            "n_rpm": 3000,
-            "i_nom": null
-          }
         }
       ]
     },
@@ -219,7 +147,7 @@
       },
       "summary": {
         "total": 10,
-        "passed": 7,
+        "passed": 4,
         "best_model": "ВР 86-77-8(1DN)-Y-X/1000",
         "best_d_reg_pa": 111.28
       },
@@ -237,18 +165,6 @@
           }
         },
         {
-          "model": "ВР 280-46-5(1DN)-Y-X/1000",
-          "d_reg_pa": 242.92,
-          "eta_req": 0.6782,
-          "n_shaft_with_margin_w": 6178.77,
-          "motor": {
-            "name": "160S6",
-            "n_kw": 11.0,
-            "n_rpm": 1000,
-            "i_nom": null
-          }
-        },
-        {
           "model": "ВР 86-77-4(1.05DN)-Y-X/3000",
           "d_reg_pa": 357.32,
           "eta_req": 0.7125,
@@ -257,18 +173,6 @@
             "name": "112M2",
             "n_kw": 7.5,
             "n_rpm": 3000,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-6.3(1DN)-Y-X/1000",
-          "d_reg_pa": 405.67,
-          "eta_req": 0.7048,
-          "n_shaft_with_margin_w": 6792.2,
-          "motor": {
-            "name": "160S6",
-            "n_kw": 11.0,
-            "n_rpm": 1000,
             "i_nom": null
           }
         },
@@ -295,18 +199,6 @@
             "n_rpm": 1500,
             "i_nom": null
           }
-        },
-        {
-          "model": "ВР 280-46-5(1DN)-Y-X/1500",
-          "d_reg_pa": 1401.97,
-          "eta_req": 0.715,
-          "n_shaft_with_margin_w": 11804.58,
-          "motor": {
-            "name": "160S4",
-            "n_kw": 15.0,
-            "n_rpm": 1500,
-            "i_nom": null
-          }
         }
       ]
     },
@@ -318,7 +210,7 @@
       },
       "summary": {
         "total": 10,
-        "passed": 3,
+        "passed": 2,
         "best_model": "ВР 86-77-12.5(1DN)-Y-X/1000",
         "best_d_reg_pa": 733.83
       },
@@ -340,18 +232,6 @@
           "d_reg_pa": 1076.11,
           "eta_req": 0.8151,
           "n_shaft_with_margin_w": 48283.36,
-          "motor": {
-            "name": "280S6",
-            "n_kw": 75.0,
-            "n_rpm": 1000,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-8(1DN)-Y-X/1000",
-          "d_reg_pa": 1453.73,
-          "eta_req": 0.69,
-          "n_shaft_with_margin_w": 65401.18,
           "motor": {
             "name": "280S6",
             "n_kw": 75.0,
@@ -535,7 +415,7 @@
       },
       "summary": {
         "total": 10,
-        "passed": 5,
+        "passed": 4,
         "best_model": "ВР 86-77-5(1DN)-Y-X/1500",
         "best_d_reg_pa": 0.45
       },
@@ -557,18 +437,6 @@
           "d_reg_pa": 124.07,
           "eta_req": 0.7486,
           "n_shaft_with_margin_w": 1952.93,
-          "motor": {
-            "name": "100S4",
-            "n_kw": 3.0,
-            "n_rpm": 1500,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-4(1DN)-Y-X/1500",
-          "d_reg_pa": 319.22,
-          "eta_req": 0.6804,
-          "n_shaft_with_margin_w": 2320.07,
           "motor": {
             "name": "100S4",
             "n_kw": 3.0,
@@ -610,7 +478,7 @@
       },
       "summary": {
         "total": 10,
-        "passed": 6,
+        "passed": 4,
         "best_model": "ВР 86-77-8(0.9DN)-Y-X/1000",
         "best_d_reg_pa": 98.61
       },
@@ -624,30 +492,6 @@
             "name": "112MB6",
             "n_kw": 4.0,
             "n_rpm": 1000,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-5(1DN)-Y-X/1000",
-          "d_reg_pa": 140.42,
-          "eta_req": 0.708,
-          "n_shaft_with_margin_w": 2956.07,
-          "motor": {
-            "name": "112MB6",
-            "n_kw": 4.0,
-            "n_rpm": 1000,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-4(1DN)-Y-X/1500",
-          "d_reg_pa": 315.12,
-          "eta_req": 0.6942,
-          "n_shaft_with_margin_w": 3877.96,
-          "motor": {
-            "name": "100L4",
-            "n_kw": 4.0,
-            "n_rpm": 1500,
             "i_nom": null
           }
         },
@@ -697,7 +541,7 @@
       },
       "summary": {
         "total": 10,
-        "passed": 4,
+        "passed": 2,
         "best_model": "ВР 86-77-10(0.9DN)-Y-X/1000",
         "best_d_reg_pa": 34.75
       },
@@ -707,18 +551,6 @@
           "d_reg_pa": 34.75,
           "eta_req": 0.7714,
           "n_shaft_with_margin_w": 6199.58,
-          "motor": {
-            "name": "160S6",
-            "n_kw": 11.0,
-            "n_rpm": 1000,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-6.3(1DN)-Y-X/1000",
-          "d_reg_pa": 82.01,
-          "eta_req": 0.7198,
-          "n_shaft_with_margin_w": 8121.35,
           "motor": {
             "name": "160S6",
             "n_kw": 11.0,
@@ -737,18 +569,6 @@
             "n_rpm": 1500,
             "i_nom": null
           }
-        },
-        {
-          "model": "ВР 280-46-5(1DN)-Y-X/1500",
-          "d_reg_pa": 701.44,
-          "eta_req": 0.7307,
-          "n_shaft_with_margin_w": 10626.14,
-          "motor": {
-            "name": "132M4",
-            "n_kw": 11.0,
-            "n_rpm": 1500,
-            "i_nom": null
-          }
         }
       ]
     },
@@ -764,7 +584,7 @@
       },
       "summary": {
         "total": 10,
-        "passed": 7,
+        "passed": 5,
         "best_model": "ВР 86-77-4(1DN)-Y-X/3000",
         "best_d_reg_pa": 80.44
       },
@@ -778,18 +598,6 @@
             "name": "100L2",
             "n_kw": 5.5,
             "n_rpm": 3000,
-            "i_nom": null
-          }
-        },
-        {
-          "model": "ВР 280-46-4(1DN)-Y-X/1500",
-          "d_reg_pa": 241.34,
-          "eta_req": 0.6286,
-          "n_shaft_with_margin_w": 5605.77,
-          "motor": {
-            "name": "132S4",
-            "n_kw": 7.5,
-            "n_rpm": 1500,
             "i_nom": null
           }
         },
@@ -840,16 +648,262 @@
             "n_rpm": 1500,
             "i_nom": null
           }
-        },
+        }
+      ]
+    },
+    {
+      "query": {
+        "q_req": 7500.0,
+        "p_req": 700.0,
+        "pressure_type": "FULL",
+        "regulation_mode": "VFD",
+        "freq_min_hz": 30.0,
+        "freq_max_hz": 60.0
+      },
+      "summary": {
+        "total": 10,
+        "passed": 7,
+        "best_model": "ВР 86-77-6.3(0.9DN)-Y-X/1500",
+        "best_d_reg_pa": 0.0
+      },
+      "passed": [
         {
-          "model": "ВР 280-46-5(1DN)-Y-X/1500",
-          "d_reg_pa": 1464.16,
-          "eta_req": 0.6867,
-          "n_shaft_with_margin_w": 3295.99,
+          "model": "ВР 86-77-6.3(0.9DN)-Y-X/1500",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8303,
+          "n_shaft_with_margin_w": 2107.63,
           "motor": {
             "name": "132S4",
             "n_kw": 7.5,
             "n_rpm": 1500,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-5(1.05DN)-Y-X/1500",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8292,
+          "n_shaft_with_margin_w": 2110.43,
+          "motor": {
+            "name": "100S4",
+            "n_kw": 3.0,
+            "n_rpm": 1500,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-5(1DN)-Y-X/1500",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8217,
+          "n_shaft_with_margin_w": 2129.65,
+          "motor": {
+            "name": "90L4",
+            "n_kw": 2.2,
+            "n_rpm": 1500,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-8(0.9DN)-Y-X/1000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7904,
+          "n_shaft_with_margin_w": 2214.03,
+          "motor": {
+            "name": "112MB6",
+            "n_kw": 4.0,
+            "n_rpm": 1000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-6.3(1.05DN)-Y-X/1000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7857,
+          "n_shaft_with_margin_w": 2227.32,
+          "motor": {
+            "name": "112MA6",
+            "n_kw": 3.0,
+            "n_rpm": 1000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-4(1.05DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7558,
+          "n_shaft_with_margin_w": 2315.38,
+          "motor": {
+            "name": "112M2",
+            "n_kw": 7.5,
+            "n_rpm": 3000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-4(1DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7332,
+          "n_shaft_with_margin_w": 2386.92,
+          "motor": {
+            "name": "100L2",
+            "n_kw": 5.5,
+            "n_rpm": 3000,
+            "i_nom": null
+          }
+        }
+      ]
+    },
+    {
+      "query": {
+        "q_req": 7500.0,
+        "p_req": 700.0,
+        "pressure_type": "STATIC",
+        "regulation_mode": "VFD",
+        "freq_min_hz": 30.0,
+        "freq_max_hz": 60.0
+      },
+      "summary": {
+        "total": 10,
+        "passed": 7,
+        "best_model": "ВР 86-77-8(0.9DN)-Y-X/1000",
+        "best_d_reg_pa": 0.0
+      },
+      "passed": [
+        {
+          "model": "ВР 86-77-8(0.9DN)-Y-X/1000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7865,
+          "n_shaft_with_margin_w": 2309.13,
+          "motor": {
+            "name": "112MB6",
+            "n_kw": 4.0,
+            "n_rpm": 1000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-6.3(0.9DN)-Y-X/1500",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8283,
+          "n_shaft_with_margin_w": 2320.51,
+          "motor": {
+            "name": "132S4",
+            "n_kw": 7.5,
+            "n_rpm": 1500,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-6.3(1.05DN)-Y-X/1000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7728,
+          "n_shaft_with_margin_w": 2383.64,
+          "motor": {
+            "name": "112MA6",
+            "n_kw": 3.0,
+            "n_rpm": 1000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-5(1.05DN)-Y-X/1500",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8316,
+          "n_shaft_with_margin_w": 2516.79,
+          "motor": {
+            "name": "100S4",
+            "n_kw": 3.0,
+            "n_rpm": 1500,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-4(1.05DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8049,
+          "n_shaft_with_margin_w": 3344.51,
+          "motor": {
+            "name": "112M2",
+            "n_kw": 7.5,
+            "n_rpm": 3000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-4(1DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7898,
+          "n_shaft_with_margin_w": 3408.67,
+          "motor": {
+            "name": "100L2",
+            "n_kw": 5.5,
+            "n_rpm": 3000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-4(0.9DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.7361,
+          "n_shaft_with_margin_w": 3657.43,
+          "motor": {
+            "name": "100S2",
+            "n_kw": 4.0,
+            "n_rpm": 3000,
+            "i_nom": null
+          }
+        }
+      ]
+    },
+    {
+      "query": {
+        "q_req": 4000.0,
+        "p_req": 1200.0,
+        "pressure_type": "FULL",
+        "regulation_mode": "VFD",
+        "freq_min_hz": 20.0,
+        "freq_max_hz": 60.0
+      },
+      "summary": {
+        "total": 10,
+        "passed": 3,
+        "best_model": "ВР 86-77-4(0.9DN)-Y-X/3000",
+        "best_d_reg_pa": 0.0
+      },
+      "passed": [
+        {
+          "model": "ВР 86-77-4(0.9DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8299,
+          "n_shaft_with_margin_w": 1927.86,
+          "motor": {
+            "name": "90L2",
+            "n_kw": 3.0,
+            "n_rpm": 3000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-3.15(1.05DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8286,
+          "n_shaft_with_margin_w": 1930.9,
+          "motor": {
+            "name": "80B2",
+            "n_kw": 2.2,
+            "n_rpm": 3000,
+            "i_nom": null
+          }
+        },
+        {
+          "model": "ВР 86-77-3.15(1DN)-Y-X/3000",
+          "d_reg_pa": 0.0,
+          "eta_req": 0.8184,
+          "n_shaft_with_margin_w": 1954.93,
+          "motor": {
+            "name": "80B2",
+            "n_kw": 2.2,
+            "n_rpm": 3000,
             "i_nom": null
           }
         }

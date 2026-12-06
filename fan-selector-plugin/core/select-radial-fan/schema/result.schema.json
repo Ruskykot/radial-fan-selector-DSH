@@ -44,7 +44,6 @@
           "dims": { "type": "object" },
           "mass": { "type": ["number", "null"] },
           "executions": { "type": "array", "items": { "type": "string" } },
-          "noise_by_rpm": { "type": "object" },
           "status": { "type": "string" },
           "passed": { "type": "boolean" },
           "d_reg_pa": { "type": "number" },
@@ -60,7 +59,11 @@
               "i_nom": { "type": ["number", "null"] }
             }
           },
-          "noise_body_dba": { "type": "number" },
+          "noise_body_dba": {
+            "type": ["number", "null"],
+            "description": "Устарело: шум корпуса не рассчитывается, всегда null"
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } },
           "q_work": { "type": "number" },
           "p_work": { "type": "number" },
           "regulation_mode": { "type": "string" },

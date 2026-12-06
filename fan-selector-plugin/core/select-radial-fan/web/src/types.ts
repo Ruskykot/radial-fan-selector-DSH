@@ -37,7 +37,6 @@ export interface FanResultItem {
   dims: Record<string, number | null>;
   mass: number | null;
   executions: string[];
-  noise_by_rpm: Record<string, number[]>;
   status: string;
   passed: boolean;
   d_reg_pa: number;
@@ -45,7 +44,8 @@ export interface FanResultItem {
   n_shaft_with_margin_w: number;
   n_shaft_kw: number;
   motor: MotorInfo | null;
-  noise_body_dba: number;
+  noise_body_dba: number | null;
+  warnings: string[];
   q_work: number;
   p_work: number;
   curve: CurvePoints;

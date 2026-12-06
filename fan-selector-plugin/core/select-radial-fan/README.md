@@ -1,6 +1,6 @@
 # Расчётное ядро fan-selector
 
-Подбор радиальных вентиляторов серий **ВР 86-77** и **ВР 280-46** по рабочей
+Подбор радиальных вентиляторов серии **ВР 86-77** по рабочей
 точке (расход + давление): JSON на входе → JSON на выходе, без I/O-интерфейсов.
 
 > Основной продукт — **плагин DeepSeek Harness**; см. корневой
@@ -50,10 +50,16 @@ python tests/test_golden_fixture.py
 python tests/test_mcp.py
 python tests/test_mcp_registration.py
 python tests/test_rest.py
+python tests/test_validation.py
+python tests/test_p1_features.py
 ```
 
-Только `tests/test_mcp_transport.py` требует MCP SDK
-(`pip install -r requirements-mcp.txt`); на Windows для stdio — также `pywin32`.
+`tests/test_mcp_transport.py` и `tests/test_mcp_registration.py` требуют MCP SDK
+(`pip install -r requirements-mcp.txt`, `mcp` 2.x); без него печатается SKIP.
+На Windows для stdio — также `pywin32`.
+
+Тесты хоста плагина (хранилище истории, лимитер расчётов) — из корня репозитория:
+`node --test fan-selector-plugin/test/history.test.mjs fan-selector-plugin/test/limiter.test.mjs`.
 
 ## Документация
 

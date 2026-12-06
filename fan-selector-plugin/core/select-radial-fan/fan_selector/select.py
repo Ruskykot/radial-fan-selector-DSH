@@ -17,6 +17,8 @@
 """
 from __future__ import annotations
 
+import json
+import math
 from typing import Any, Dict, List
 
 from .config import load_config, ConfigError
@@ -38,19 +40,85 @@ _REGULATION_ALIASES = {
     "vfd": RegulationMode.VFD,
     "frequency": RegulationMode.VFD,
     "частотное": RegulationMode.VFD,
+    "чрп": RegulationMode.VFD,
     "дроссельное": RegulationMode.THROTTLE,
 }
 
 
 def _as_float(value, field, default=None):
+    """Привести значение к конечному float (иначе ValueError).
+
+    NaN и бесконечность отклоняются: раньше они попадали в расчёт и давали
+    молчаливый результат (например, `best_d_reg_pa = NaN` в ответе).
+    """
     if value is None:
         if default is not None:
             return default
         raise ValueError("Поле '%s' обязательно" % field)
+    if isinstance(value, bool):
+        raise ValueError("Поле '%s' должно быть числом, получено %r" % (field, value))
     try:
-        return float(value)
+        num = float(value)
     except (TypeError, ValueError):
         raise ValueError("Поле '%s' должно быть числом, получено %r" % (field, value))
+    if not math.isfinite(num):
+        raise ValueError("Поле '%s' должно быть конечным числом, получено %r" % (field, value))
+    return num
+
+
+def _check_range(value, field, lo, hi):
+    """Проверить попадание значения в диапазон [lo, hi] из config.validation."""
+    if value < lo or value > hi:
+        raise ValueError(
+            "Поле '%s' = %s вне допустимого диапазона [%s; %s]" % (field, value, lo, hi)
+        )
+
+
+def _as_number_tuple(value, field):
+    """Кортеж чисел из списка/скаляра; каждый элемент — конечное число."""
+    return tuple(_as_float(item, field) for item in _as_tuple(value, field))
+
+
+def _parse_pressure_type(value):
+    """Строгий разбор pressure_type: FULL/STATIC и их текстовые синонимы."""
+    if isinstance(value, PressureType):
+        return value
+    if value is None:
+        return PressureType.FULL
+    text = str(value).strip()
+    try:
+        return PressureType(text)
+    except ValueError:
+        pass
+    alias = _PRESSURE_ALIASES.get(text.lower())
+    if alias is not None:
+        return alias
+    allowed = sorted({p.value for p in PressureType} | set(_PRESSURE_ALIASES))
+    raise ValueError(
+        "Поле 'pressure_type' должно быть одним из: %s; получено %r"
+        % (", ".join(allowed), value)
+    )
+
+
+def _parse_regulation_mode(value):
+    """Строгий разбор regulation_mode: THROTTLE/VFD и их текстовые синонимы."""
+    if isinstance(value, RegulationMode):
+        return value
+    if value is None:
+        return RegulationMode.THROTTLE
+    text = str(value).strip()
+    try:
+        return RegulationMode(text)
+    except ValueError:
+        pass
+    alias = _REGULATION_ALIASES.get(text.lower())
+    if alias is not None:
+        return alias
+    allowed = sorted({m.value for m in RegulationMode} | set(_REGULATION_ALIASES))
+    raise ValueError(
+        "Поле 'regulation_mode' должно быть одним из: %s; получено %r"
+        % (", ".join(allowed), value)
+    )
 
 
 def _as_tuple(value, field):
@@ -64,33 +132,44 @@ def _as_tuple(value, field):
         return (value,)
 
 
-def parse_request(payload):
-    """Преобразовать входной dict в SelectionRequest (с валидацией)."""
+def parse_request(payload, cfg=None):
+    """Преобразовать входной dict в SelectionRequest (со строгой валидацией).
+
+    Проверяется всё, что может испортить расчёт: тип payload, наличие
+    обязательных полей, конечность чисел (NaN/∞), границы `cfg.validation`,
+    известность `pressure_type`/`regulation_mode`. Дефолты берутся из
+    `config.json` (`default_d_reg_max_pa`, `vfd.f_min_hz_default`,
+    `vfd.f_max_hz_default`), а не из литералов в коде.
+    """
     if not isinstance(payload, dict):
         raise ValueError("Входные данные должны быть JSON-объектом")
+    if cfg is None:
+        cfg = load_config()
 
     q_req = _as_float(payload.get("q_req"), "q_req")
     p_req = _as_float(payload.get("p_req"), "p_req")
-    pressure_type = payload.get("pressure_type", "FULL")
-    if isinstance(pressure_type, PressureType):
-        pt = pressure_type
-    else:
-        key = str(pressure_type).strip().lower()
-        pt = _PRESSURE_ALIASES.get(key, PressureType.FULL)
+    _check_range(q_req, "q_req", cfg.validation.q_min, cfg.validation.q_max)
+    _check_range(p_req, "p_req", cfg.validation.p_min, cfg.validation.p_max)
 
-    d_reg_max = _as_float(payload.get("d_reg_max"), "d_reg_max", 1500.0)
+    pt = _parse_pressure_type(payload.get("pressure_type", "FULL"))
+
+    d_reg_max = _as_float(payload.get("d_reg_max"), "d_reg_max", cfg.default_d_reg_max_pa)
+    if d_reg_max < 0:
+        raise ValueError(
+            "Поле 'd_reg_max' должно быть >= 0, получено %r" % (d_reg_max,)
+        )
     t_air = _as_float(payload.get("t_air"), "t_air", 20.0)
 
     # Режим регулирования (дроссельный / частотный) + диапазон частоты для VFD
-    regulation_mode = payload.get("regulation_mode", "THROTTLE")
-    if isinstance(regulation_mode, RegulationMode):
-        rm = regulation_mode
-    else:
-        key = str(regulation_mode).strip().lower()
-        rm = _REGULATION_ALIASES.get(key, RegulationMode.THROTTLE)
+    rm = _parse_regulation_mode(payload.get("regulation_mode", "THROTTLE"))
 
-    freq_min_hz = _as_float(payload.get("freq_min_hz"), "freq_min_hz", 20.0)
-    freq_max_hz = _as_float(payload.get("freq_max_hz"), "freq_max_hz", 60.0)
+    freq_min_hz = _as_float(payload.get("freq_min_hz"), "freq_min_hz", cfg.vfd.f_min_hz_default)
+    freq_max_hz = _as_float(payload.get("freq_max_hz"), "freq_max_hz", cfg.vfd.f_max_hz_default)
+    if freq_max_hz <= freq_min_hz:
+        raise ValueError(
+            "Поле 'freq_max_hz' (%s) должно быть больше 'freq_min_hz' (%s)"
+            % (freq_max_hz, freq_min_hz)
+        )
 
     return SelectionRequest(
         q_req=q_req,
@@ -99,11 +178,12 @@ def parse_request(payload):
         d_reg_max=d_reg_max,
         t_air=t_air,
         series=_as_tuple(payload.get("series"), "series"),
-        sizes=_as_tuple(payload.get("sizes"), "sizes"),
-        rpms=_as_tuple(payload.get("rpms"), "rpms"),
+        sizes=_as_number_tuple(payload.get("sizes"), "sizes"),
+        rpms=_as_number_tuple(payload.get("rpms"), "rpms"),
         regulation_mode=rm,
         freq_min_hz=freq_min_hz,
         freq_max_hz=freq_max_hz,
+        q_display=cfg.default_q_display,
     )
 
 
@@ -136,7 +216,6 @@ def _result_to_dict(r, catalog=None):
     cat = _catalog_by_fan(catalog, fan) if catalog else None
     dims = cat.dims if cat else {}
     mass = cat.mass if cat else None
-    noise_by_rpm = cat.noise_by_rpm if cat else {}
     executions = cat.executions if cat else []
     return {
         "model": fan.model,
@@ -148,7 +227,6 @@ def _result_to_dict(r, catalog=None):
         "dims": dims,
         "mass": mass,
         "executions": executions,
-        "noise_by_rpm": noise_by_rpm,
         "status": r.status.value,
         "passed": r.passed,
         "d_reg_pa": round(float(r.d_reg_pa), 2),
@@ -156,7 +234,9 @@ def _result_to_dict(r, catalog=None):
         "n_shaft_with_margin_w": round(float(r.n_shaft_with_margin_w), 2),
         "n_shaft_kw": round(float(r.n_shaft_with_margin_w) / 1000.0, 4),
         "motor": _motor_to_dict(r),
-        "noise_body_dba": round(float(r.noise_body_dba), 1),
+        # Устаревшее поле: шум корпуса не рассчитывается, всегда null (см. CHANGELOG).
+        "noise_body_dba": None,
+        "warnings": list(r.warnings),
         "q_work": round(float(r.q_work), 2),
         "p_work": round(float(r.p_work), 2),
         # --- VFD ---
@@ -198,7 +278,15 @@ def catalog_lookup(payload):
     payload = {series?, dn?, d_over_dn?}  (все необязательные фильтры)
     Возвращает {"schema": ..., "items": [...]}.
     """
-    catalog = load_catalog()
+    try:
+        catalog = load_catalog()
+    except (OSError, json.JSONDecodeError, TypeError, KeyError) as e:
+        return {
+            "schema": "fan-catalog/v1",
+            "count": 0,
+            "items": [],
+            "error": {"code": "DATA_ERROR", "message": "%s: %s" % (type(e).__name__, e)},
+        }
     series_f = set(payload.get("series") or []) if isinstance(payload.get("series"), list) else set()
     dn_f = payload.get("dn")
     ddn_f = payload.get("d_over_dn")
@@ -220,7 +308,6 @@ def catalog_lookup(payload):
             "max_n_kw": c.max_n_kw,
             "dims": c.dims,
             "mass": c.mass,
-            "noise_by_rpm": c.noise_by_rpm,
             "executions": c.executions,
             "motors": c.motors,
             "impeller_id": c.impeller_id,
@@ -253,7 +340,15 @@ def run_selection(payload):
     {"schema": ..., "error": {...}}.
     """
     try:
-        req = parse_request(payload)
+        cfg = load_config()
+    except ConfigError as e:
+        return {
+            "schema": RESULT_SCHEMA,
+            "error": {"code": "CONFIG_ERROR", "message": str(e)},
+        }
+
+    try:
+        req = parse_request(payload, cfg)
     except (ValueError, KeyError) as e:
         return {
             "schema": RESULT_SCHEMA,
@@ -261,7 +356,6 @@ def run_selection(payload):
         }
 
     try:
-        cfg = load_config()
         fans, motors = load_all()
         if req.regulation_mode == RegulationMode.VFD:
             vfds = load_vfds()
@@ -269,10 +363,13 @@ def run_selection(payload):
         else:
             results = select_fans(fans, motors, req, cfg)
         catalog = load_catalog()
-    except ConfigError as e:
+    except (OSError, json.JSONDecodeError, TypeError, KeyError) as e:
         return {
             "schema": RESULT_SCHEMA,
-            "error": {"code": "CONFIG_ERROR", "message": str(e)},
+            "error": {
+                "code": "DATA_ERROR",
+                "message": "%s: %s" % (type(e).__name__, e),
+            },
         }
 
     results_list = [_result_to_dict(r, catalog) for r in results]

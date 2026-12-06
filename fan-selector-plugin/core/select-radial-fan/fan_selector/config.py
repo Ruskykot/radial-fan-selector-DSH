@@ -138,15 +138,12 @@ class Config:
     def data_dir(self) -> str:
         """Директория с данными (fans.json, motors.json и т.д.).
 
-        Может быть переопределена через переменную окружения FAN_DATA_DIR.
-        По умолчанию — папка data/ рядом с кодом.
+        Единая точка разрешения пути — `repositories.data_dir()`: переменная
+        окружения `FAN_DATA_DIR`, затем `data/` внутри пакета, затем `data/`
+        рядом с пакетом.
         """
-        env_dir = os.environ.get("FAN_DATA_DIR")
-        if env_dir:
-            return env_dir
-        # Для PyInstaller: _MEIPASS — временная папка распаковки
-        base = getattr(os.sys, '_MEIPASS', os.path.dirname(os.path.dirname(__file__)))
-        return os.path.join(base, "data")
+        from .repositories import data_dir
+        return data_dir()
 
 
 # =========================================================

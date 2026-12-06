@@ -60,8 +60,8 @@ class Fan:
     """Карточка вентилятора.
 
     Основная модель вентилятора, загружаемая из fans.json. Содержит
-    идентификационные данные, ограничения по двигателю, шумовые характеристики
-    и ссылку на рабочее колесо (заполняется при загрузке).
+    идентификационные данные, ограничения по двигателю и ссылку на рабочее
+    колесо (заполняется при загрузке).
     """
     type: str               # Тип вентилятора (например, "Радиальный")
     series: str             # Серия (например, "ВР 86-77")
@@ -77,9 +77,6 @@ class Fan:
     mass: float = 0.0       # Масса вентилятора, кг
     connection_type: str = "Фланцевое"  # Тип соединения
     dims: dict = field(default_factory=dict)  # Габаритные размеры
-    noise_body: List[float] = field(default_factory=list)  # Шум корпуса, дБ(А)
-    noise_in: List[float] = field(default_factory=list)    # Шум на входе, дБ(А)
-    noise_out: List[float] = field(default_factory=list)   # Шум на выходе, дБ(А)
     active: bool = True     # Вентилятор активен (доступен для подбора)
     impeller: Optional[Impeller] = field(default=None, repr=False)  # Ссылка на рабочее колесо
 
@@ -166,10 +163,10 @@ class CatalogSize:
     """Каталожная карточка типоразмера вентилятора (из catalog.json).
 
     Описывает типоразмер как комбинацию (series, dn, d_over_dn) с его
-    геометрией, массой, шумовым спектром по оборотам и списком допустимых
-    двигателей. Аэродинамические кривые Q-P тут не хранятся — они в Impeller.
+    геометрией, массой и списком допустимых двигателей. Аэродинамические
+    кривые Q-P тут не хранятся — они в Impeller.
     """
-    series: str                                # Серия ("ВР 86-77" / "ВР 280-46")
+    series: str                                # Серия ("ВР 86-77")
     dn: float                                  # Номинальный диаметр DN, ×100 мм
     d_over_dn: float                           # Отношение D/DN
     model: str                                 # Полное имя модели
@@ -178,7 +175,6 @@ class CatalogSize:
     max_n_kw: Optional[float] = None           # Макс. мощность двигателя, кВт
     dims: dict = field(default_factory=dict)   # Габаритные размеры (D,A,B,H,...)
     mass: Optional[float] = None               # Масса, кг
-    noise_by_rpm: dict = field(default_factory=dict)  # {rpm: [63..8000, total]} дБ(А)
     motors: List[str] = field(default_factory=list)   # Список марок двигателей
     executions: List[str] = field(default_factory=list)  # Варианты исполнения (О/K/G/...)
     impeller_id: str = ""                      # Ссылка на рабочее колесо (для кривых)
@@ -187,10 +183,6 @@ class CatalogSize:
     def size(self) -> float:
         """Диаметр рабочего колеса — прокси к dn для совместимости фильтров."""
         return self.dn
-
-    def noise_for_rpm(self, rpm: int) -> List[float]:
-        """Шумовой спектр для заданных оборотов (или пустой список)."""
-        return self.noise_by_rpm.get(str(int(rpm)), [])
 
 
 @dataclass
@@ -233,7 +225,8 @@ class FanResult:
     motor: Optional[Motor] = None             # Подобранный двигатель
     poly: Optional[np.poly1d] = None          # Полином характеристики (для графика)
     eta_poly: Optional[np.poly1d] = None      # Полином КПД (для графика)
-    noise_body_dba: float = 0.0               # Шум корпуса, дБ(А)
+    noise_body_dba: Optional[float] = None    # Устарело: шум не считается, всегда None
+    warnings: List[str] = field(default_factory=list)  # Предупреждения (перекрут, мало точек)
     q_work: float = 0.0                       # Расход в рабочей точке, м³/ч
     p_work: float = 0.0                       # Давление в рабочей точке, Па
     # --- VFD (частотное регулирование) ---

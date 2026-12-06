@@ -19,6 +19,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+# Без SDK тест не падает и не «проходит» — он SKIP (как в test_mcp_registration.py).
+try:
+    import mcp  # noqa: F401
+except ImportError:
+    print("SKIP mcp SDK не установлен (pip install -r requirements-mcp.txt)")
+    raise SystemExit(0)
+
 from mcp import Client  # noqa: E402
 from mcp_server.server import mcp  # noqa: E402
 
@@ -73,7 +80,6 @@ def test_mcp_transport_end_to_end():
     assert tools == ["fan_chart", "lookup_catalog", "select_fan"], tools
 
     assert data["summary"] == _benchmark_summary(), (data["summary"], _benchmark_summary())
-    assert data["summary"]["passed"] == 9
 
     assert resources == [
         "fan://data/catalog",

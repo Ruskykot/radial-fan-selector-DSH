@@ -9,8 +9,7 @@
   "max_n_kw": 0.18,
   "d_over_dn": 0.9,
   "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -22,8 +21,7 @@
   "max_n_kw": 0.37,
   "d_over_dn": 0.9,
   "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -35,8 +33,7 @@
   "max_n_kw": 0.25,
   "d_over_dn": 1.05,
   "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -48,8 +45,7 @@
   "max_n_kw": 0.75,
   "d_over_dn": 1.05,
   "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -61,8 +57,7 @@
   "max_n_kw": 0.25,
   "d_over_dn": 1.0,
   "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -74,8 +69,7 @@
   "max_n_kw": 0.55,
   "d_over_dn": 1.0,
   "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -87,8 +81,7 @@
   "max_n_kw": 0.18,
   "d_over_dn": 0.9,
   "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -100,8 +93,7 @@
   "max_n_kw": 1.1,
   "d_over_dn": 0.9,
   "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -113,8 +105,7 @@
   "max_n_kw": 0.37,
   "d_over_dn": 1.05,
   "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -126,8 +117,7 @@
   "max_n_kw": 2.2,
   "d_over_dn": 1.05,
   "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -139,8 +129,7 @@
   "max_n_kw": 0.25,
   "d_over_dn": 1.0,
   "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -152,8 +141,7 @@
   "max_n_kw": 2.2,
   "d_over_dn": 1.0,
   "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -165,8 +153,7 @@
   "max_n_kw": 0.18,
   "d_over_dn": 0.9,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -178,8 +165,7 @@
   "max_n_kw": 0.55,
   "d_over_dn": 0.9,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -191,8 +177,7 @@
   "max_n_kw": 4.0,
   "d_over_dn": 0.9,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -204,8 +189,7 @@
   "max_n_kw": 0.37,
   "d_over_dn": 1.05,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -217,8 +201,7 @@
   "max_n_kw": 1.1,
   "d_over_dn": 1.05,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -230,8 +213,7 @@
   "max_n_kw": 7.5,
   "d_over_dn": 1.05,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -243,8 +225,7 @@
   "max_n_kw": 0.25,
   "d_over_dn": 1.0,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -256,8 +237,7 @@
   "max_n_kw": 0.75,
   "d_over_dn": 1.0,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -269,8 +249,7 @@
   "max_n_kw": 7.5,
   "d_over_dn": 1.0,
   "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -282,8 +261,7 @@
   "max_n_kw": 0.55,
   "d_over_dn": 0.9,
   "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -295,8 +273,7 @@
   "max_n_kw": 1.5,
   "d_over_dn": 0.9,
   "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -308,8 +285,7 @@
   "max_n_kw": 1.1,
   "d_over_dn": 1.05,
   "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -321,8 +297,7 @@
   "max_n_kw": 3.0,
   "d_over_dn": 1.05,
   "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -334,8 +309,7 @@
   "max_n_kw": 0.75,
   "d_over_dn": 1.0,
   "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -347,8 +321,7 @@
   "max_n_kw": 2.2,
   "d_over_dn": 1.0,
   "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -360,8 +333,7 @@
   "max_n_kw": 1.5,
   "d_over_dn": 1.0,
   "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -373,8 +345,7 @@
   "max_n_kw": 4.0,
   "d_over_dn": 1.0,
   "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -386,8 +357,7 @@
   "max_n_kw": 2.2,
   "d_over_dn": 0.9,
   "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -399,8 +369,7 @@
   "max_n_kw": 7.5,
   "d_over_dn": 0.9,
   "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -412,8 +381,7 @@
   "max_n_kw": 3.0,
   "d_over_dn": 1.05,
   "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -425,8 +393,7 @@
   "max_n_kw": 11.0,
   "d_over_dn": 1.05,
   "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -438,8 +405,7 @@
   "max_n_kw": 3.0,
   "d_over_dn": 1.0,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -451,8 +417,7 @@
   "max_n_kw": 7.5,
   "d_over_dn": 1.0,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -464,8 +429,7 @@
   "max_n_kw": 22.0,
   "d_over_dn": 1.0,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -477,8 +441,7 @@
   "max_n_kw": 2.2,
   "d_over_dn": 0.9,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -490,8 +453,7 @@
   "max_n_kw": 4.0,
   "d_over_dn": 0.9,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -503,8 +465,7 @@
   "max_n_kw": 15.0,
   "d_over_dn": 0.9,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -516,8 +477,7 @@
   "max_n_kw": 4.0,
   "d_over_dn": 1.05,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -529,8 +489,7 @@
   "max_n_kw": 11.0,
   "d_over_dn": 1.05,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -542,8 +501,7 @@
   "max_n_kw": 30.0,
   "d_over_dn": 1.05,
   "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -555,8 +513,7 @@
   "max_n_kw": 7.5,
   "d_over_dn": 0.9,
   "dn": 10.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -568,8 +525,7 @@
   "max_n_kw": 15.0,
   "d_over_dn": 0.9,
   "dn": 10.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -581,8 +537,7 @@
   "max_n_kw": 11.0,
   "d_over_dn": 1.05,
   "dn": 10.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -594,8 +549,7 @@
   "max_n_kw": 30.0,
   "d_over_dn": 1.05,
   "dn": 10.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -607,8 +561,7 @@
   "max_n_kw": 11.0,
   "d_over_dn": 1.0,
   "dn": 10.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -620,8 +573,7 @@
   "max_n_kw": 22.0,
   "d_over_dn": 1.0,
   "dn": 10.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -633,8 +585,7 @@
   "max_n_kw": 15.0,
   "d_over_dn": 0.9,
   "dn": 12.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -646,8 +597,7 @@
   "max_n_kw": 45.0,
   "d_over_dn": 0.9,
   "dn": 12.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -659,8 +609,7 @@
   "max_n_kw": 37.0,
   "d_over_dn": 1.05,
   "dn": 12.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -672,8 +621,7 @@
   "max_n_kw": 75.0,
   "d_over_dn": 1.05,
   "dn": 12.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -685,8 +633,7 @@
   "max_n_kw": 30.0,
   "d_over_dn": 1.0,
   "dn": 12.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  },
  {
   "type": "Радиальный",
@@ -698,163 +645,6 @@
   "max_n_kw": 75.0,
   "d_over_dn": 1.0,
   "dn": 12.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-2.5(1DN)-Y-X/1500",
-  "max_n": 1500,
-  "impeller_id": "wr280_46_2_5_1_0_1500",
-  "min_n_kw": 0.37,
-  "max_n_kw": 1.1,
-  "d_over_dn": 1.0,
-  "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-2.5(1DN)-Y-X/3000",
-  "max_n": 3000,
-  "impeller_id": "wr280_46_2_5_1_0_3000",
-  "min_n_kw": 1.5,
-  "max_n_kw": 5.5,
-  "d_over_dn": 1.0,
-  "dn": 2.5,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-3.15(1DN)-Y-X/1000",
-  "max_n": 1000,
-  "impeller_id": "wr280_46_3_15_1_0_1000",
-  "min_n_kw": 0.55,
-  "max_n_kw": 0.75,
-  "d_over_dn": 1.0,
-  "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-3.15(1DN)-Y-X/1500",
-  "max_n": 1500,
-  "impeller_id": "wr280_46_3_15_1_0_1500",
-  "min_n_kw": 0.75,
-  "max_n_kw": 3.0,
-  "d_over_dn": 1.0,
-  "dn": 3.15,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-4(1DN)-Y-X/1000",
-  "max_n": 1000,
-  "impeller_id": "wr280_46_4_0_1_0_1000",
-  "min_n_kw": 1.1,
-  "max_n_kw": 1.5,
-  "d_over_dn": 1.0,
-  "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-4(1DN)-Y-X/1500",
-  "max_n": 1500,
-  "impeller_id": "wr280_46_4_0_1_0_1500",
-  "min_n_kw": 2.2,
-  "max_n_kw": 7.5,
-  "d_over_dn": 1.0,
-  "dn": 4.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-5(1DN)-Y-X/1000",
-  "max_n": 1000,
-  "impeller_id": "wr280_46_5_0_1_0_1000",
-  "min_n_kw": 4.0,
-  "max_n_kw": 11.0,
-  "d_over_dn": 1.0,
-  "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-5(1DN)-Y-X/1500",
-  "max_n": 1500,
-  "impeller_id": "wr280_46_5_0_1_0_1500",
-  "min_n_kw": 7.5,
-  "max_n_kw": 30.0,
-  "d_over_dn": 1.0,
-  "dn": 5.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-6.3(1DN)-Y-X/750",
-  "max_n": 750,
-  "impeller_id": "wr280_46_6_3_1_0_750",
-  "min_n_kw": 5.5,
-  "max_n_kw": 11.0,
-  "d_over_dn": 1.0,
-  "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-6.3(1DN)-Y-X/1000",
-  "max_n": 1000,
-  "impeller_id": "wr280_46_6_3_1_0_1000",
-  "min_n_kw": 5.5,
-  "max_n_kw": 22.0,
-  "d_over_dn": 1.0,
-  "dn": 6.3,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-8(1DN)-Y-X/750",
-  "max_n": 750,
-  "impeller_id": "wr280_46_8_0_1_0_750",
-  "min_n_kw": 15.0,
-  "max_n_kw": 37.0,
-  "d_over_dn": 1.0,
-  "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
- },
- {
-  "type": "Радиальный",
-  "series": "ВР 280-46",
-  "model": "ВР 280-46-8(1DN)-Y-X/1000",
-  "max_n": 1000,
-  "impeller_id": "wr280_46_8_0_1_0_1000",
-  "min_n_kw": 22.0,
-  "max_n_kw": 75.0,
-  "d_over_dn": 1.0,
-  "dn": 8.0,
-  "connection_type": "Фланцевое",
-  "noise_body": []
+  "connection_type": "Фланцевое"
  }
 ]

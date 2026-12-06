@@ -21,3 +21,5 @@ venv/
 
 # Kilo/агентный мусор
 .kilo/
+
+venv-mcp/

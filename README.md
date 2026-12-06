@@ -8,7 +8,7 @@
 
 **Русский** · [English](README.en.md)
 
-Подбор радиальных вентиляторов серий **ВР 86-77** и **ВР 280-46** по расходу и
+Подбор радиальных вентиляторов серии **ВР 86-77** по расходу и
 давлению: подбор электродвигателя, расчёт дорегулирования и КПД, массо-габаритные
 характеристики, график характеристик и массовый пакетный подбор.
 
@@ -298,11 +298,11 @@ fan_selector/
 
 | Файл | Содержимое |
 |---|---|
-| `fans.json` | карточки вентиляторов: серия, обороты, границы двигателя, шум |
+| `fans.json` | карточки вентиляторов: серия, обороты, границы двигателя |
 | `impellers.json` | рабочие колёса: точки `P(Q)`, точки `η(Q)`, площадь выхода |
 | `motors.json` | электродвигатели: марка, кВт, об/мин |
 | `vfd.json` | частотные преобразователи (мощность, ток, напряжение) |
-| `catalog.json` | массо-габариты, шум по оборотам, исполнения |
+| `catalog.json` | массо-габариты, исполнения |
 | `config.json` | ρ воздуха, степень полинома, таблица запасов, границы валидации |
 | `golden.json` | исполняемый контракт — эталонные ответы |
 
@@ -315,7 +315,7 @@ fan_selector/
 5. Мощность на валу `N = (Q/3600)·P_полн / η`, умножить на коэффициент запаса.
 6. Подобрать двигатель: `n_rpm == max_n`, мощность в границах карточки,
    `n_kw ≥ N_расч`, минимальная достаточная.
-7. Оценить шум корпуса и отсортировать по `Δрег`.
+7. Собрать предупреждения (мало точек кривой) и отсортировать по `Δрег`.
 
 Дроссельный режим — [`fan-selector-plugin/core/select-radial-fan/docs/CALCULATION.md`](fan-selector-plugin/core/select-radial-fan/docs/CALCULATION.md).
 Частотный режим (ЧРП) — [`fan-selector-plugin/core/select-radial-fan/docs/CALCULATION_VFD.md`](fan-selector-plugin/core/select-radial-fan/docs/CALCULATION_VFD.md).
@@ -327,14 +327,15 @@ fan_selector/
   "schema": "fan-result/v1",
   "query": { "q_req": 7500, "p_req": 700, "pressure_type": "FULL" },
   "summary": {
-    "total": 10, "passed": 9,
-    "best_model": "ВР 280-46-6.3(1DN)-Y-X/750", "best_d_reg_pa": 47.56
+    "total": 10, "passed": 6,
+    "best_model": "ВР 86-77-8(0.9DN)-Y-X/1000", "best_d_reg_pa": 125.09
   },
   "results": [
-    { "model": "...", "status": "OK", "passed": true, "d_reg_pa": 47.56,
-      "eta_req": 0.6292, "n_shaft_with_margin_w": 2846.61,
-      "motor": { "name": "160S8", "n_kw": 7.5, "n_rpm": 750 },
-      "noise_body_dba": 0, "curve": { "q_points": [], "p_points": [] } }
+    { "model": "...", "status": "OK", "passed": true, "d_reg_pa": 125.09,
+      "eta_req": 0.7721, "n_shaft_with_margin_w": 2560.32,
+      "motor": { "name": "112MB6", "n_kw": 4.0, "n_rpm": 1000 },
+      "noise_body_dba": null, "warnings": [],
+      "curve": { "q_points": [], "p_points": [] } }
   ]
 }
 ```
