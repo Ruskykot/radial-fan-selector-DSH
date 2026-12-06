@@ -123,6 +123,10 @@ jobs:
       - name: Install web dependencies
         working-directory: fan-selector-plugin/core/select-radial-fan/web
         run: pnpm install --frozen-lockfile
+      # Высокие и критические уязвимости блокируют сборку; средние и низкие
+      # видны в отчёте, но не останавливают джобу.
+      - name: Audit dependencies (high and critical fail the build)
+        run: pnpm audit --audit-level high
       - name: Build web widget
         working-directory: fan-selector-plugin/core/select-radial-fan/web
         run: pnpm build
